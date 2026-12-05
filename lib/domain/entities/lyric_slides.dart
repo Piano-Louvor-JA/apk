@@ -12,12 +12,28 @@ class LyricSlide {
   final String? imageUrl;
   final int order;
 
+  /// RF-1 (SPEC v1.0.0): true quando a letra repete a anterior e o slide
+  /// anterior NÃO era repetido (regra alternante do Delphi fmMusica.pas) —
+  /// usado só para variar a cor do texto na projeção.
+  final bool isRepeated;
+
+  /// RF-2: linha vazia com timestamp real = pausa instrumental (mostra
+  /// apenas o fundo, sem texto). Ghosts com time 00:00:00 são descartados.
+  final bool isPause;
+
+  /// RF-3: linha auxiliar da API (divisão de vozes: HOMENS:/MULHERES:...),
+  /// exibida abaixo da letra na projeção.
+  final String? auxLyric;
+
   const LyricSlide({
     required this.text,
     this.time,
     this.instrumentalTime,
     this.imageUrl,
     required this.order,
+    this.isRepeated = false,
+    this.isPause = false,
+    this.auxLyric,
   });
 
   /// Slide-capa (índice 0): nome da música + imagem principal.
@@ -80,21 +96,70 @@ class LyricSlides {
       if (!showOk) continue;
 
       final text = (entry['lyric'] ?? '').toString().trim();
-      if (text.isEmpty) continue;
+
+      // RF-2 (SPEC v1.0.0): linha vazia = pausa instrumental QUANDO tem
+      // timestamp real (> 0). Ghosts time 00:00:00 (a API gera para linhas
+      // sem time) continuam descartados como antes.
+      final slideTime = LyricSlide.parseTime(entry['time']);
+      if (text.isEmpty) {
+        if (slideTime != null && slideTime > Duration.zero) {
+          parsed.add(
+            LyricSlide(
+              text: '',
+              time: slideTime,
+              instrumentalTime: LyricSlide.parseTime(entry['instrumental_time']),
+              order: int.tryParse(entry['order']?.toString() ?? '') ?? 0,
+              isPause: true,
+            ),
+          );
+        }
+        continue;
+      }
 
       parsed.add(
         LyricSlide(
           text: text,
-          time: LyricSlide.parseTime(entry['time']),
+          time: slideTime,
           instrumentalTime: LyricSlide.parseTime(entry['instrumental_time']),
           imageUrl: (entry['url_image'] ?? '').toString().isEmpty
               ? null
               : entry['url_image'].toString(),
           order: int.tryParse(entry['order']?.toString() ?? '') ?? 0,
+          auxLyric: (entry['aux_lyric'] ?? '').toString().trim().isEmpty
+              ? null
+              : entry['aux_lyric'].toString().trim(),
         ),
       );
     }
     parsed.sort((a, b) => a.order.compareTo(b.order));
+
+    // RF-1: destaque de repetição — regra alternante do Delphi
+    // (fmMusica.pas:770): slide repete o anterior E o anterior não era
+    // repetido. Pausa nunca é marcada como repetida.
+    final withRepeat = <LyricSlide>[];
+    for (var i = 0; i < parsed.length; i++) {
+      final cur = parsed[i];
+      var repeated = false;
+      if (i > 0 && withRepeat.isNotEmpty) {
+        final prev = withRepeat.last;
+        repeated = !cur.isPause &&
+            !prev.isPause &&
+            !prev.isRepeated &&
+            cur.text == prev.text;
+      }
+      withRepeat.add(
+        LyricSlide(
+          text: cur.text,
+          time: cur.time,
+          instrumentalTime: cur.instrumentalTime,
+          imageUrl: cur.imageUrl,
+          order: cur.order,
+          isRepeated: repeated,
+          isPause: cur.isPause,
+          auxLyric: cur.auxLyric,
+        ),
+      );
+    }
 
     // Carry-over de imagem (Electron): slide sem imagem herda a ultima.
     // Hinarios locais nao tem url_image nos slides — a capa do album
@@ -102,7 +167,7 @@ class LyricSlides {
     // Coletaneas com url_image proprio: vence o carry-over normalmente.
     String? lastImage = coverUrl; // capa do album como BG inicial
     final body = <LyricSlide>[];
-    for (final s in parsed) {
+    for (final s in withRepeat) {
       final img = s.imageUrl ?? lastImage;
       if (s.imageUrl != null) lastImage = s.imageUrl;
       body.add(
@@ -112,6 +177,9 @@ class LyricSlides {
           instrumentalTime: s.instrumentalTime,
           imageUrl: img,
           order: s.order,
+          isRepeated: s.isRepeated,
+          isPause: s.isPause,
+          auxLyric: s.auxLyric,
         ),
       );
     }
