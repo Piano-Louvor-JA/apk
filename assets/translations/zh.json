@@ -366,7 +366,10 @@
     "languageChinese": "中文",
     "languageTurkish": "Türkçe",
     "languageArabic": "العربية",
-    "languageHindi": "हिन्दी"
+    "languageHindi": "हिन्दी",
+    "languageItalian": "Italiano",
+    "languageDutch": "Nederlands",
+    "languagePolish": "Polski"
   },
   "timer": {
     "save": "保存",
@@ -543,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "勾选一个投影目标。计时器会显示在当前投影内容之上；其他目标不变。",
+      "hintShare": "选择舞台布局并勾选目标。仍可分屏；横条和角落会叠加显示，不会缩小当前投影。",
+      "layoutTitle": "舞台布局",
+      "layoutHint": "查看计时器在共享屏幕上的位置。",
+      "stop": "结束独立投影",
+      "layout_split": "分屏",
+      "layout_footer": "底部",
+      "layout_header": "顶部",
+      "layout_bottom-center": "底部居中",
+      "layout_top-center": "顶部居中",
+      "layout_corner-tl": "左上角",
+      "layout_corner-tr": "右上角",
+      "layout_corner-bl": "左下角",
+      "layout_corner-br": "右下角"
+    },
+    "annotationIndependent": {
+      "hint": "勾选一个投影目标。备注会显示在已投影内容的上方，其他目标不变。",
+      "hintShare": "选择舞台布局并勾选目标。仍可使用分屏；横条和角落会叠加显示，不会缩小已投影的内容。",
+      "layoutHint": "查看备注在共享屏幕上的显示位置。"
+    },
+    "fundos": {
+      "title": "背景音乐",
+      "system": "默认背景音乐",
+      "user": "用户背景音乐",
+      "playAll": "全部播放",
+      "shuffle": "随机播放",
+      "loop": "重复",
+      "emptySystem": "电脑上没有已下载的默认背景音乐。",
+      "emptyUser": "电脑上没有用户背景音乐。",
+      "pending": "还有 {count} 首默认背景音乐未下载，请在电脑上下载。",
+      "unavailable": "请更新电脑端应用以控制背景音乐。",
+      "downloadTitle": "待下载",
+      "downloadAll": "全部下载",
+      "download": "下载",
+      "cancelQueue": "取消队列",
+      "downloading": "正在下载…",
+      "queued": "排队中",
+      "collapse": "收起",
+      "expand": "展开"
+    },
     "video": {
       "independent": "独立投影",
       "independentHint": "检查目标并点按投影箭头。",
@@ -700,7 +744,11 @@
     "shuffle": "随机播放",
     "appendQueue": "加入队列",
     "appendedQueue": "已加入队列：{} 首",
-    "playAll": "全部播放"
+    "playAll": "全部播放",
+    "convite_titulo": "目录建设中",
+    "convite_catalogo": "音乐目录尚不支持您的语言。欢迎加入社区，帮助构建您语言的 LouvorJA 目录。",
+    "convite_hint": "上方预览为葡萄牙语目录 — 有了您的帮助，很快会支持您的语言。",
+    "convite_ver_pt": "以葡萄牙语查看"
   },
   "offline": {
     "sectionTitle": "离线模式",
@@ -927,5 +975,38 @@
       "later": "稍后提醒",
       "never": "不再询问"
     }
+  },
+  "fundos": {
+    "title": "背景音乐",
+    "system": "默认曲目",
+    "user": "我的曲目",
+    "playAll": "全部播放",
+    "shuffle": "随机",
+    "loop": "重复",
+    "play": "播放",
+    "pause": "暂停",
+    "stop": "停止",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "emptySystem": "尚未下载任何默认曲目。",
+    "emptyUser": "还没有你的曲目。从手机导入音频。",
+    "pending": "{count} 首默认曲目待下载",
+    "downloadTitle": "待下载",
+    "downloadAll": "全部下载",
+    "download": "下载",
+    "cancelQueue": "取消队列",
+    "downloading": "正在下载…",
+    "queued": "排队中",
+    "downloadError": "无法下载“{name}”。请重试。",
+    "collapse": "收起",
+    "expand": "展开",
+    "import": "导入音频",
+    "invalidFile": "不支持的文件。请使用 MP3、M4A、AAC、WAV、OGG 或 FLAC。",
+    "rename": "重命名",
+    "deleteTitle": "删除曲目",
+    "deleteSystemMessage": "“{name}”将从手机中删除。之后可以重新下载。",
+    "deleteUserMessage": "“{name}”将从手机中删除。",
+    "playError": "无法播放此曲目。",
+    "unsupported": "背景音乐可在 Android 和 iOS 应用中使用。"
   }
 }

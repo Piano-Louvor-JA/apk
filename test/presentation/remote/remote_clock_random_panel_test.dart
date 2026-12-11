@@ -29,6 +29,9 @@ void main() {
     int? musicId,
     String? mode,
     String? query,
+    String? targetId,
+    bool? enabled,
+    String? layout,
   }) async {
     sent.add(
       RemoteCommand(
@@ -44,6 +47,9 @@ void main() {
         musicId: musicId,
         mode: mode,
         query: query,
+        targetId: targetId,
+        enabled: enabled,
+        layout: layout,
         numberMin: numberMin,
         numberMax: numberMax,
         namesText: namesText,

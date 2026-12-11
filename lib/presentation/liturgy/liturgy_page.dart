@@ -44,6 +44,7 @@ import 'package:louvorja_piano_mobile/presentation/liturgy/services/liturgy_item
 import 'package:louvorja_piano_mobile/presentation/liturgy/widgets/liturgy_item_dialog.dart';
 import 'package:louvorja_piano_mobile/presentation/remote/remote_site_browser_page.dart';
 import 'package:louvorja_piano_mobile/presentation/remote/widgets/remote_player_bar.dart';
+import 'package:louvorja_piano_mobile/presentation/remote/widgets/remote_timer_independent.dart';
 
 /// Converte LiturgyItemType enum para a chave snake_case do i18n.
 String _typeToKey(dynamic type) {
@@ -677,8 +678,10 @@ class _RemoteLiturgyMirrorState extends State<RemoteLiturgyMirror> {
     final chosen = _validChosen;
     // Com mídia aberta, um toque acidental iniciaria outro item junto.
     final locked = state.hasOpenMedia;
+    final annotation = state.annotationIndependent;
     for (final e in items) {
       final item = _toItem(e);
+      final annotationKey = 'liturgy:${e.index}';
       // Com escolha pendente, só ela fica destacada.
       final isSel = e.index == (chosen ?? state.liturgySelectedIndex);
       final isCat = e.isCategory;
@@ -698,6 +701,19 @@ class _RemoteLiturgyMirrorState extends State<RemoteLiturgyMirror> {
             onToggleDone: locked
                 ? null
                 : () => _select(e.index, toggleDone: true),
+            // Anotação: projeção independente, como o botão do desktop.
+            independent: e.type == 'annotation' && annotation != null
+                ? RemoteTimerIndependentButton(
+                    key: Key('mirror-liturgy-independent-${e.index}'),
+                    independent: annotation.forItem(annotationKey),
+                    onPressed: () => openAnnotationIndependent(
+                      context,
+                      itemId: annotationKey,
+                      initial: annotation,
+                      send: _sendCommand,
+                    ),
+                  )
+                : null,
           ),
         ),
       );
@@ -764,6 +780,9 @@ class _MirrorItemCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onToggleDone;
 
+  /// Botão de projeção independente (itens de anotação).
+  final Widget? independent;
+
   const _MirrorItemCard({
     super.key,
     required this.item,
@@ -772,11 +791,22 @@ class _MirrorItemCard extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onToggleDone,
+    this.independent,
   });
 
   @override
   Widget build(BuildContext context) {
     final typeMeta = LiturgyTypeRegistry.metaFor(item.type);
+    final doneToggle = GestureDetector(
+      onTap: onToggleDone,
+      child: Icon(
+        item.done ? TablerIcons.circleCheck : TablerIcons.circle,
+        size: 22,
+        color: item.done
+            ? theme.colorScheme.primary
+            : theme.colorScheme.onSurfaceVariant,
+      ),
+    );
     final accent = item.accentColor.isNotEmpty
         ? _parseHexStatic(item.accentColor, theme)
         : typeMeta.color;
@@ -836,16 +866,16 @@ class _MirrorItemCard extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
               )
             : null,
-        trailing: GestureDetector(
-          onTap: onToggleDone,
-          child: Icon(
-            item.done ? TablerIcons.circleCheck : TablerIcons.circle,
-            size: 22,
-            color: item.done
-                ? theme.colorScheme.primary
-                : theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        trailing: independent == null
+            ? doneToggle
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  independent!,
+                  const SizedBox(width: AppSpacing.s2),
+                  doneToggle,
+                ],
+              ),
       ),
     );
   }

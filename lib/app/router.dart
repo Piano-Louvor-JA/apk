@@ -19,6 +19,7 @@ import '../data/datasources/remote/edits_api_impl.dart';
 import '../presentation/community/my_edits_page.dart';
 import '../presentation/home/home_page.dart';
 import '../presentation/hymns/hymns_page.dart';
+import '../presentation/fundos/fundos_musicais_page.dart';
 import '../presentation/hymns/album_detail_page.dart';
 import '../presentation/custom/custom_collections_page.dart';
 import '../presentation/playlists/playlists_page.dart';
@@ -67,6 +68,10 @@ final appRouter = GoRouter(
                 GoRoute(
                   path: 'youtube',
                   builder: (context, state) => const YoutubePage(),
+                ),
+                GoRoute(
+                  path: 'fundos',
+                  builder: (context, state) => const FundosMusicaisPage(),
                 ),
                 GoRoute(
                   path: 'custom',
