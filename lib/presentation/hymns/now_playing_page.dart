@@ -831,6 +831,10 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                             ),
                           ),
                         // Letra sincronizada abaixo da capa.
+                        // RF-1/RF-3 (SPEC v1.0.0): estrofe repetida usa a cor
+                        // "texto repetido" do Delphi (rgb(79,132,235), opac.
+                        // 0.72) — paridade com app/web; linha auxiliar de
+                        // vozes (HOMENS:/MULHERES:/TODOS:) abaixo da letra.
                         Expanded(
                           flex: 4,
                           child: Center(
@@ -838,14 +842,36 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 24,
                               ),
-                              child: Text(
-                                slide?.text ?? '',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.4,
-                                ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    slide?.text ?? '',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.headlineSmall?.copyWith(
+                                      color: (slide?.isRepeated ?? false)
+                                          ? const Color(0xFF4F84EB)
+                                              .withValues(alpha: 0.72)
+                                          : Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                  if (slide?.auxLyric != null &&
+                                      slide!.auxLyric!.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Text(
+                                        slide.auxLyric!,
+                                        textAlign: TextAlign.center,
+                                        style:
+                                            theme.textTheme.titleMedium?.copyWith(
+                                          color: Colors.white70,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
