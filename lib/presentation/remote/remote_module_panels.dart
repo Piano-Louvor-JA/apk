@@ -13,7 +13,9 @@ import 'package:louvorja_piano_mobile/core/services/global_search_service.dart';
 import 'package:louvorja_piano_mobile/core/services/remote/remote_session.dart';
 import 'package:louvorja_piano_mobile/core/services/remote/remote_player_presence.dart';
 import 'widgets/remote_bible_preview.dart';
+import 'widgets/remote_timer_independent.dart';
 import 'remote_announcements_panel.dart';
+import 'remote_fundos_panel.dart';
 import 'remote_sabbath_panel.dart';
 import 'package:louvorja_piano_mobile/presentation/youtube/youtube_page.dart';
 
@@ -37,6 +39,9 @@ typedef RemoteSend =
       int? musicId,
       String? mode,
       String? query,
+      String? targetId,
+      bool? enabled,
+      String? layout,
     });
 
 RemoteSend _defaultSend =
@@ -59,6 +64,9 @@ RemoteSend _defaultSend =
       numberMin,
       numberMax,
       namesText,
+      targetId,
+      enabled,
+      layout,
     }) {
       return RemoteSession.instance.send(
         RemoteCommand(
@@ -81,9 +89,66 @@ RemoteSend _defaultSend =
           musicId: musicId,
           mode: mode,
           query: query,
+          targetId: targetId,
+          enabled: enabled,
+          layout: layout,
         ),
       );
     };
+
+/// Ações de projeção independente de cada temporizador.
+const _independentActions = <String, List<RemoteAction>>{
+  'timer': [
+    RemoteAction.timerSetIndependentMode,
+    RemoteAction.timerSetIndependentLayout,
+    RemoteAction.timerSetIndependentTarget,
+    RemoteAction.timerStopIndependent,
+  ],
+  'countdown': [
+    RemoteAction.countdownSetIndependentMode,
+    RemoteAction.countdownSetIndependentLayout,
+    RemoteAction.countdownSetIndependentTarget,
+    RemoteAction.countdownStopIndependent,
+  ],
+  'clock': [
+    RemoteAction.clockSetIndependentMode,
+    RemoteAction.clockSetIndependentLayout,
+    RemoteAction.clockSetIndependentTarget,
+    RemoteAction.clockStopIndependent,
+  ],
+};
+
+/// Abre a projeção independente do temporizador [module].
+void _openTimerIndependent(
+  BuildContext context, {
+  required String module,
+  required RemoteTimerIndependent initial,
+  required TimerIndependentSelector select,
+  required RemoteSend send,
+}) {
+  final actions = _independentActions[module]!;
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.85,
+      maxChildSize: 0.95,
+      builder: (_, controller) => PrimaryScrollController(
+        controller: controller,
+        child: RemoteTimerIndependentSheet(
+          initial: initial,
+          select: select,
+          onMode: (mode) => send(actions[0], mode: mode),
+          onLayout: (layout) => send(actions[1], layout: layout),
+          onTarget: (id, enabled) =>
+              send(actions[2], targetId: id, enabled: enabled),
+          onStop: () => send(actions[3]),
+        ),
+      ),
+    ),
+  );
+}
 
 /// Painel Bíblia: seleção de versão, livro por NOME (dropdown), navegação
 /// de capítulo/versículo por chevron — dados do catálogo do desktop.
@@ -426,6 +491,16 @@ class RemoteTimePanel extends StatelessWidget {
           elapsedMs: timer?.accumulatedMs ?? 0,
           marks: timer?.savedTimesMs ?? const [],
           isProjecting: timer?.isProjecting ?? false,
+          independent: timer?.independent,
+          onOpenIndependent: timer?.independent == null
+              ? null
+              : () => _openTimerIndependent(
+                  context,
+                  module: 'timer',
+                  initial: timer!.independent!,
+                  select: (s) => s.timerModule?.independent,
+                  send: _send,
+                ),
           onStart: () => _send(RemoteAction.timerStart),
           onPause: () => _send(RemoteAction.timerPause),
           onReset: () => _send(RemoteAction.timerReset),
@@ -492,6 +567,16 @@ class _CountdownCardState extends State<_CountdownCard> {
       finished: cd?.finished ?? false,
       tag: 'countdown',
       isProjecting: cd?.isProjecting ?? false,
+      independent: cd?.independent,
+      onOpenIndependent: cd?.independent == null
+          ? null
+          : () => _openTimerIndependent(
+              context,
+              module: 'countdown',
+              initial: cd!.independent!,
+              select: (s) => s.countdownModule?.independent,
+              send: widget.send ?? _defaultSend,
+            ),
       onStart: () => (widget.send ?? _defaultSend)(RemoteAction.countdownStart),
       onPause: () => (widget.send ?? _defaultSend)(RemoteAction.countdownPause),
       onReset: () => (widget.send ?? _defaultSend)(RemoteAction.countdownReset),
@@ -572,6 +657,8 @@ class _TimeCard extends StatelessWidget {
     this.isProjecting = false,
     this.onToggleProjection,
     this.extra,
+    this.independent,
+    this.onOpenIndependent,
   });
 
   final String title;
@@ -585,6 +672,10 @@ class _TimeCard extends StatelessWidget {
   final bool isProjecting;
   final VoidCallback? onToggleProjection;
   final Widget? extra;
+
+  /// Projeção independente (null em desktops sem o recurso).
+  final RemoteTimerIndependent? independent;
+  final VoidCallback? onOpenIndependent;
   final VoidCallback onStart;
   final VoidCallback onPause;
   final VoidCallback onReset;
@@ -628,18 +719,31 @@ class _TimeCard extends StatelessWidget {
             ],
             if (onToggleProjection != null) ...[
               const SizedBox(height: AppSpacing.s2),
-              OutlinedButton.icon(
-                key: Key('remote-$tag-projection'),
-                onPressed: onToggleProjection,
-                icon: Icon(
-                  isProjecting ? TablerIcons.square : TablerIcons.deviceTv,
-                  size: 18,
-                ),
-                label: Text(
-                  isProjecting
-                      ? 'remote.stopProjection'.tr()
-                      : 'remote.project'.tr(),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    key: Key('remote-$tag-projection'),
+                    onPressed: onToggleProjection,
+                    icon: Icon(
+                      isProjecting ? TablerIcons.square : TablerIcons.deviceTv,
+                      size: 18,
+                    ),
+                    label: Text(
+                      isProjecting
+                          ? 'remote.stopProjection'.tr()
+                          : 'remote.project'.tr(),
+                    ),
+                  ),
+                  if (independent != null && onOpenIndependent != null) ...[
+                    const SizedBox(width: AppSpacing.s2),
+                    RemoteTimerIndependentButton(
+                      key: Key('remote-$tag-independent'),
+                      independent: independent!,
+                      onPressed: onOpenIndependent!,
+                    ),
+                  ],
+                ],
               ),
             ],
             if (extra != null) ...[
@@ -686,7 +790,7 @@ class RemoteMorePanel extends StatefulWidget {
   State<RemoteMorePanel> createState() => _RemoteMorePanelState();
 }
 
-enum _MoreFeature { time, random, announcements, sabbath }
+enum _MoreFeature { time, random, announcements, sabbath, fundos }
 
 class _RemoteMorePanelState extends State<RemoteMorePanel> {
   _MoreFeature? _feature;
@@ -706,15 +810,19 @@ class _RemoteMorePanelState extends State<RemoteMorePanel> {
               onPressed: () => setState(() => _feature = null),
             ),
             Expanded(child: Text(
-              (switch (feature) { _MoreFeature.time => 'remote.tabTime', _MoreFeature.random => 'remote.random.title', _MoreFeature.announcements => 'remote.tabAnnouncements', _MoreFeature.sabbath => 'remote.sabbath.title' }).tr(),
+              (switch (feature) { _MoreFeature.time => 'remote.tabTime', _MoreFeature.random => 'remote.random.title', _MoreFeature.announcements => 'remote.tabAnnouncements', _MoreFeature.sabbath => 'remote.sabbath.title', _MoreFeature.fundos => 'remote.fundos.title' }).tr(),
               style: Theme.of(context).textTheme.titleMedium,
             )),
           ]),
           Expanded(child: switch (feature) {
             _MoreFeature.time => RemoteTimePanel(state: widget.state, send: widget.send),
             _MoreFeature.random => RemoteClockRandomPanel(random: widget.state?.randomModule, send: widget.send),
-            _MoreFeature.announcements => RemoteAnnouncementsPanel(state: widget.state?.announcementsModule),
+            _MoreFeature.announcements => RemoteAnnouncementsPanel(
+              state: widget.state?.announcementsModule,
+              annotation: widget.state?.annotationIndependent,
+            ),
             _MoreFeature.sabbath => RemoteSabbathPanel(state: widget.state?.sabbathModule),
+            _MoreFeature.fundos => RemoteFundosPanel(state: widget.state?.fundosModule),
           }),
         ],
       );
@@ -738,6 +846,9 @@ class _RemoteMorePanelState extends State<RemoteMorePanel> {
             label: 'remote.youtube',
             onTap: _openYoutube,
           ),
+        // Só para desktops que controlam os Fundos musicais pelo remoto.
+        if (widget.state?.fundosModule != null)
+          _featureCard(context, _MoreFeature.fundos, TablerIcons.waveSquare, 'remote.fundos.title'),
       ],
     );
   }
@@ -757,7 +868,7 @@ class _RemoteMorePanelState extends State<RemoteMorePanel> {
 
   Widget _featureCard(BuildContext context, _MoreFeature feature, IconData icon, String label) => _card(
     context,
-    key: Key(switch (feature) { _MoreFeature.time => 'remote-more-time', _MoreFeature.random => 'remote-more-random', _MoreFeature.announcements => 'remote-more-announcements', _MoreFeature.sabbath => 'remote-more-sabbath' }),
+    key: Key(switch (feature) { _MoreFeature.time => 'remote-more-time', _MoreFeature.random => 'remote-more-random', _MoreFeature.announcements => 'remote-more-announcements', _MoreFeature.sabbath => 'remote-more-sabbath', _MoreFeature.fundos => 'remote-more-fundos' }),
     icon: icon,
     label: label,
     onTap: () => setState(() => _feature = feature),
@@ -835,19 +946,38 @@ class _ClockCard extends StatelessWidget {
         childrenPadding: const EdgeInsets.all(AppSpacing.s3),
         children: [
             const SizedBox(height: AppSpacing.s3),
-            OutlinedButton.icon(
-              key: const Key('remote-clock-projection'),
-              onPressed: () => send(RemoteAction.clockToggleProjection),
-              icon: Icon(
-                c?.isProjecting == true
-                    ? TablerIcons.square
-                    : TablerIcons.deviceTv,
-              ),
-              label: Text(
-                c?.isProjecting == true
-                    ? 'remote.stopProjection'.tr()
-                    : 'remote.project'.tr(),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('remote-clock-projection'),
+                  onPressed: () => send(RemoteAction.clockToggleProjection),
+                  icon: Icon(
+                    c?.isProjecting == true
+                        ? TablerIcons.square
+                        : TablerIcons.deviceTv,
+                  ),
+                  label: Text(
+                    c?.isProjecting == true
+                        ? 'remote.stopProjection'.tr()
+                        : 'remote.project'.tr(),
+                  ),
+                ),
+                if (c?.independent != null) ...[
+                  const SizedBox(width: AppSpacing.s2),
+                  RemoteTimerIndependentButton(
+                    key: const Key('remote-clock-independent'),
+                    independent: c!.independent!,
+                    onPressed: () => _openTimerIndependent(
+                      context,
+                      module: 'clock',
+                      initial: c.independent!,
+                      select: (s) => s.clockModule?.independent,
+                      send: send,
+                    ),
+                  ),
+                ],
+              ],
             ),
         ],
       ),

@@ -546,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Yansıtmak için bir hedef işaretleyin. Zamanlayıcı yansıtılan içeriğin üstünde görünür; diğer hedefler değişmez.",
+      "hintShare": "Sahne düzenini seçin ve bir hedef işaretleyin. Ekranı bölme hâlâ kullanılabilir; şeritler ve köşeler yansıtılanı küçültmeden üstte durur.",
+      "layoutTitle": "Sahne düzeni",
+      "layoutHint": "Zamanlayıcının paylaşılan ekranda nerede göründüğünü görün.",
+      "stop": "Bağımsız yansıtmayı bitir",
+      "layout_split": "Ekranı böl",
+      "layout_footer": "Alt bilgi",
+      "layout_header": "Üst",
+      "layout_bottom-center": "Alt orta",
+      "layout_top-center": "Üst orta",
+      "layout_corner-tl": "Sol üst köşe",
+      "layout_corner-tr": "Sağ üst köşe",
+      "layout_corner-bl": "Sol alt köşe",
+      "layout_corner-br": "Sağ alt köşe"
+    },
+    "annotationIndependent": {
+      "hint": "Yansıtmak için bir hedef işaretleyin. Not, yansıtılan içeriğin üzerinde görünür; diğer hedefler değişmez.",
+      "hintShare": "Sahne düzenini seçip bir hedef işaretleyin. Ekranı bölme kullanılabilir; şeritler ve köşeler yansıtılan içeriği küçültmeden üstte durur.",
+      "layoutHint": "Notun paylaşılan ekranda nerede görüneceğini görün."
+    },
+    "fundos": {
+      "title": "Fon müzikleri",
+      "system": "Varsayılan fonlar",
+      "user": "Kullanıcı fonları",
+      "playAll": "Tümünü çal",
+      "shuffle": "Karışık",
+      "loop": "Tekrarla",
+      "emptySystem": "Bilgisayarda indirilmiş varsayılan fon yok.",
+      "emptyUser": "Bilgisayarda kullanıcı fonu yok.",
+      "pending": "{count} varsayılan fon henüz indirilmedi. Bilgisayardan indirin.",
+      "unavailable": "Fon müziklerini kontrol etmek için bilgisayardaki uygulamayı güncelleyin.",
+      "downloadTitle": "İndirilecekler",
+      "downloadAll": "Tümünü indir",
+      "download": "İndir",
+      "cancelQueue": "Kuyruğu iptal et",
+      "downloading": "İndiriliyor…",
+      "queued": "Sırada",
+      "collapse": "Daralt",
+      "expand": "Genişlet"
+    },
     "video": {
       "independent": "Bağımsız yansıtma",
       "independentHint": "Hedefleri kontrol edin ve yansıtma okuna dokunun.",

@@ -546,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Marque un destino para proyectar. El temporizador aparece sobre lo que ya se proyecta; los demás destinos no cambian.",
+      "hintShare": "Elija el formato en el escenario y marque un destino. Dividir la pantalla sigue disponible; las franjas y esquinas quedan encima sin encoger lo que ya se proyecta.",
+      "layoutTitle": "Formato en el escenario",
+      "layoutHint": "Vea dónde aparece el temporizador en la pantalla compartida.",
+      "stop": "Finalizar proyección independiente",
+      "layout_split": "Dividir pantalla",
+      "layout_footer": "Pie",
+      "layout_header": "Arriba",
+      "layout_bottom-center": "Centro inferior",
+      "layout_top-center": "Centro superior",
+      "layout_corner-tl": "Esquina superior izquierda",
+      "layout_corner-tr": "Esquina superior derecha",
+      "layout_corner-bl": "Esquina inferior izquierda",
+      "layout_corner-br": "Esquina inferior derecha"
+    },
+    "annotationIndependent": {
+      "hint": "Marque un destino para proyectar. La anotación aparece sobre lo que ya está proyectado; los demás destinos no cambian.",
+      "hintShare": "Elija el formato en el escenario y marque un destino. Dividir la pantalla sigue disponible; las franjas y esquinas quedan encima sin achicar lo que ya está proyectado.",
+      "layoutHint": "Vea en el escenario dónde aparece la anotación en la pantalla compartida."
+    },
+    "fundos": {
+      "title": "Fondos musicales",
+      "system": "Fondos predeterminados",
+      "user": "Fondos del usuario",
+      "playAll": "Reproducir todos",
+      "shuffle": "Aleatorio",
+      "loop": "Repetir",
+      "emptySystem": "Ningún fondo predeterminado descargado en el escritorio.",
+      "emptyUser": "Ningún fondo del usuario en el escritorio.",
+      "pending": "{count} fondos predeterminados aún sin descargar. Descárguelos en el escritorio.",
+      "unavailable": "Actualice el escritorio para controlar los fondos musicales.",
+      "downloadTitle": "Para descargar",
+      "downloadAll": "Descargar todos",
+      "download": "Descargar",
+      "cancelQueue": "Cancelar cola",
+      "downloading": "Descargando…",
+      "queued": "En cola",
+      "collapse": "Contraer",
+      "expand": "Expandir"
+    },
     "video": {
       "independent": "Proyección independiente",
       "independentHint": "Marque los destinos y toque la flecha de proyectar.",

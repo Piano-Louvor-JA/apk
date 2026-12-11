@@ -45,6 +45,9 @@ void main() {
                     musicId,
                     mode,
                     query,
+                    targetId,
+                    enabled,
+                    layout,
                   }) async {
                     actions.add(action);
                     capturedVolume = volume;

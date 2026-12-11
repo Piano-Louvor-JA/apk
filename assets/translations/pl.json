@@ -546,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Zaznacz miejsce docelowe, aby wyświetlić. Minutnik pojawia się nad tym, co już jest wyświetlane; inne miejsca się nie zmieniają.",
+      "hintShare": "Wybierz układ sceny i zaznacz miejsce docelowe. Podzielony ekran nadal jest dostępny; paski i rogi są na wierzchu i nie zmniejszają tego, co już jest wyświetlane.",
+      "layoutTitle": "Układ sceny",
+      "layoutHint": "Zobacz, gdzie minutnik pojawia się na wspólnym ekranie.",
+      "stop": "Zatrzymaj niezależne wyświetlanie",
+      "layout_split": "Podzielony ekran",
+      "layout_footer": "Stopka",
+      "layout_header": "Góra",
+      "layout_bottom-center": "Na dole pośrodku",
+      "layout_top-center": "Na górze pośrodku",
+      "layout_corner-tl": "Lewy górny róg",
+      "layout_corner-tr": "Prawy górny róg",
+      "layout_corner-bl": "Lewy dolny róg",
+      "layout_corner-br": "Prawy dolny róg"
+    },
+    "annotationIndependent": {
+      "hint": "Zaznacz miejsce docelowe, aby wyświetlić. Notatka pojawia się nad tym, co już jest wyświetlane; inne miejsca się nie zmieniają.",
+      "hintShare": "Wybierz układ sceny i zaznacz miejsce docelowe. Podzielony ekran nadal jest dostępny; paski i rogi są na wierzchu i nie zmniejszają tego, co już jest wyświetlane.",
+      "layoutHint": "Zobacz, gdzie notatka pojawia się na wspólnym ekranie sceny."
+    },
+    "fundos": {
+      "title": "Podkłady muzyczne",
+      "system": "Podkłady domyślne",
+      "user": "Twoje podkłady",
+      "playAll": "Odtwórz wszystkie",
+      "shuffle": "Losowo",
+      "loop": "Powtarzaj",
+      "emptySystem": "Na komputerze nie pobrano żadnego podkładu domyślnego.",
+      "emptyUser": "Brak twoich podkładów na komputerze.",
+      "pending": "Podkłady domyślne jeszcze niepobrane: {count}. Pobierz je na komputerze.",
+      "unavailable": "Zaktualizuj aplikację na komputerze, aby sterować podkładami muzycznymi.",
+      "downloadTitle": "Do pobrania",
+      "downloadAll": "Pobierz wszystkie",
+      "download": "Pobierz",
+      "cancelQueue": "Anuluj kolejkę",
+      "downloading": "Pobieranie…",
+      "queued": "W kolejce",
+      "collapse": "Zwiń",
+      "expand": "Rozwiń"
+    },
     "video": {
       "independent": "Niezależne wyświetlanie",
       "independentHint": "Zaznacz miejsca docelowe i dotknij strzałki wyświetlania.",

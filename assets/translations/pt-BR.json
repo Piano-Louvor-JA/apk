@@ -546,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Marque um destino para projetar. O temporizador aparece por cima do que já está projetado; os outros destinos não mudam.",
+      "hintShare": "Escolha o formato no palco e marque um destino. Dividir a tela continua disponível; faixas e cantos ficam por cima sem encolher o que já está projetado.",
+      "layoutTitle": "Formato no palco",
+      "layoutHint": "Veja no palco onde o temporizador aparece na tela compartilhada.",
+      "stop": "Encerrar projeção independente",
+      "layout_split": "Dividir tela",
+      "layout_footer": "Rodapé",
+      "layout_header": "Topo",
+      "layout_bottom-center": "Centro inferior",
+      "layout_top-center": "Centro superior",
+      "layout_corner-tl": "Canto superior esquerdo",
+      "layout_corner-tr": "Canto superior direito",
+      "layout_corner-bl": "Canto inferior esquerdo",
+      "layout_corner-br": "Canto inferior direito"
+    },
+    "annotationIndependent": {
+      "hint": "Marque um destino para projetar. A anotação aparece por cima do que já está projetado; os outros destinos não mudam.",
+      "hintShare": "Escolha o formato no palco e marque um destino. Dividir a tela continua disponível; faixas e cantos ficam por cima sem encolher o que já está projetado.",
+      "layoutHint": "Veja no palco onde a anotação aparece na tela compartilhada."
+    },
+    "fundos": {
+      "title": "Fundos musicais",
+      "system": "Fundos padrões",
+      "user": "Fundos do usuário",
+      "playAll": "Tocar todos",
+      "shuffle": "Aleatório",
+      "loop": "Repetir",
+      "emptySystem": "Nenhum fundo padrão baixado no desktop.",
+      "emptyUser": "Nenhum fundo do usuário no desktop.",
+      "pending": "{count} fundos padrões ainda não baixados. Baixe no desktop.",
+      "unavailable": "Atualize o desktop para controlar os Fundos musicais.",
+      "downloadTitle": "Para baixar",
+      "downloadAll": "Baixar todos",
+      "download": "Baixar",
+      "cancelQueue": "Cancelar fila",
+      "downloading": "Baixando…",
+      "queued": "Na fila",
+      "collapse": "Recolher",
+      "expand": "Expandir"
+    },
     "video": {
       "independent": "Projeção independente",
       "independentHint": "Marque os destinos e toque na seta de projetar.",

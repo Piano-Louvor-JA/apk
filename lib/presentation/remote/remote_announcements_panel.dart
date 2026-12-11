@@ -5,11 +5,20 @@ import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import '../../core/services/remote/remote_protocol.dart';
 import '../../core/services/remote/remote_session.dart';
 import '../../app/theme/app_spacing.dart';
+import 'widgets/remote_timer_independent.dart';
 
 /// Controle dos anúncios do desktop conectado, sem catálogo local no APK.
 class RemoteAnnouncementsPanel extends StatelessWidget {
-  const RemoteAnnouncementsPanel({super.key, this.state, this.send});
+  const RemoteAnnouncementsPanel({
+    super.key,
+    this.state,
+    this.send,
+    this.annotation,
+  });
   final RemoteAnnouncementsState? state;
+
+  /// Projeção independente das anotações (textos); null em desktops antigos.
+  final RemoteAnnotationIndependent? annotation;
   final Future<void> Function(RemoteCommand command)? send;
 
   Future<void> _send(
@@ -80,6 +89,8 @@ class RemoteAnnouncementsPanel extends StatelessWidget {
     'video' => TablerIcons.video,
     'presentation' => TablerIcons.presentation,
     'url' => TablerIcons.link,
+    // Fundo transparente: mesmo ícone do desktop.
+    'overlay' => TablerIcons.layersIntersect,
     _ => TablerIcons.speakerphone,
   };
 
@@ -149,15 +160,18 @@ class RemoteAnnouncementsPanel extends StatelessWidget {
                     ? 'remote.announcements.kinds.${item.kind}'.tr()
                     : item.title,
               ),
-              subtitle: Text(
-                item.text.isNotEmpty
-                    ? item.text
-                    : item.fileName.isNotEmpty
-                    ? item.fileName
-                    : '${'remote.announcements.kinds.${item.kind}'.tr()}${item.kind == 'images' ? ' · ${item.fileCount}' : ''}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+              // Fundo transparente: sem legenda (o desktop não envia o conteúdo).
+              subtitle: item.kind == 'overlay' && item.text.isEmpty
+                  ? null
+                  : Text(
+                      item.text.isNotEmpty
+                          ? item.text
+                          : item.fileName.isNotEmpty
+                          ? item.fileName
+                          : '${'remote.announcements.kinds.${item.kind}'.tr()}${item.kind == 'images' ? ' · ${item.fileCount}' : ''}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
               onTap: item.text.isEmpty
                   ? null
                   : () => showDialog<void>(
@@ -181,6 +195,19 @@ class RemoteAnnouncementsPanel extends StatelessWidget {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (item.kind == 'text' && annotation != null)
+                    RemoteTimerIndependentButton(
+                      key: Key('announcement-independent-${item.id}'),
+                      independent: annotation!.forItem(
+                        'announcement:${item.id}',
+                      ),
+                      onPressed: () => openAnnotationIndependent(
+                        context,
+                        itemId: 'announcement:${item.id}',
+                        initial: annotation!,
+                        send: send ?? RemoteSession.instance.send,
+                      ),
+                    ),
                   if (item.supportsCarousel)
                     IconButton(
                       key: Key('announcement-include-${item.id}'),
@@ -201,9 +228,13 @@ class RemoteAnnouncementsPanel extends StatelessWidget {
                     ),
                   IconButton(
                     key: Key('announcement-open-${item.id}'),
-                    tooltip: 'remote.announcements.open'.tr(),
+                    tooltip: item.projecting
+                        ? 'common.stop'.tr()
+                        : 'remote.announcements.open'.tr(),
                     icon: Icon(
-                      TablerIcons.playerPlay,
+                      item.projecting
+                          ? TablerIcons.playerStop
+                          : TablerIcons.playerPlay,
                       color: theme.colorScheme.primary,
                     ),
                     onPressed: () => _send(

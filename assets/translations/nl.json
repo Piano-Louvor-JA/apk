@@ -546,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Vink een bestemming aan om te projecteren. De timer verschijnt boven wat al wordt geprojecteerd; andere bestemmingen veranderen niet.",
+      "hintShare": "Kies de podiumindeling en vink een bestemming aan. Gesplitst scherm blijft beschikbaar; balken en hoeken liggen erbovenop zonder te verkleinen wat al wordt geprojecteerd.",
+      "layoutTitle": "Podiumindeling",
+      "layoutHint": "Bekijk waar de timer op het gedeelde scherm verschijnt.",
+      "stop": "Onafhankelijke projectie stoppen",
+      "layout_split": "Gesplitst scherm",
+      "layout_footer": "Voettekst",
+      "layout_header": "Boven",
+      "layout_bottom-center": "Midden onder",
+      "layout_top-center": "Midden boven",
+      "layout_corner-tl": "Hoek linksboven",
+      "layout_corner-tr": "Hoek rechtsboven",
+      "layout_corner-bl": "Hoek linksonder",
+      "layout_corner-br": "Hoek rechtsonder"
+    },
+    "annotationIndependent": {
+      "hint": "Vink een bestemming aan om te projecteren. De notitie verschijnt boven wat al wordt geprojecteerd; andere bestemmingen veranderen niet.",
+      "hintShare": "Kies de podiumindeling en vink een bestemming aan. Gesplitst scherm blijft beschikbaar; balken en hoeken liggen erbovenop zonder te verkleinen wat al wordt geprojecteerd.",
+      "layoutHint": "Bekijk waar de notitie op het gedeelde podiumscherm verschijnt."
+    },
+    "fundos": {
+      "title": "Achtergrondmuziek",
+      "system": "Standaardachtergronden",
+      "user": "Jouw achtergronden",
+      "playAll": "Alles afspelen",
+      "shuffle": "Willekeurig",
+      "loop": "Herhalen",
+      "emptySystem": "Geen standaardachtergrond gedownload op de desktop.",
+      "emptyUser": "Geen eigen achtergronden op de desktop.",
+      "pending": "{count} standaardachtergronden nog niet gedownload. Download ze op de desktop.",
+      "unavailable": "Werk de desktop bij om achtergrondmuziek te bedienen.",
+      "downloadTitle": "Te downloaden",
+      "downloadAll": "Alles downloaden",
+      "download": "Downloaden",
+      "cancelQueue": "Wachtrij annuleren",
+      "downloading": "Downloaden…",
+      "queued": "In wachtrij",
+      "collapse": "Inklappen",
+      "expand": "Uitklappen"
+    },
     "video": {
       "independent": "Onafhankelijke projectie",
       "independentHint": "Vink de bestemmingen aan en tik op de projectiepijl.",

@@ -546,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Seleziona una destinazione per proiettare. Il timer appare sopra ciò che è già proiettato; le altre destinazioni non cambiano.",
+      "hintShare": "Scegli il layout del palco e seleziona una destinazione. Lo schermo diviso resta disponibile; barre e angoli stanno sopra senza ridurre ciò che è già proiettato.",
+      "layoutTitle": "Layout del palco",
+      "layoutHint": "Guarda dove appare il timer sullo schermo condiviso.",
+      "stop": "Ferma la proiezione indipendente",
+      "layout_split": "Schermo diviso",
+      "layout_footer": "Piè di pagina",
+      "layout_header": "In alto",
+      "layout_bottom-center": "In basso al centro",
+      "layout_top-center": "In alto al centro",
+      "layout_corner-tl": "Angolo in alto a sinistra",
+      "layout_corner-tr": "Angolo in alto a destra",
+      "layout_corner-bl": "Angolo in basso a sinistra",
+      "layout_corner-br": "Angolo in basso a destra"
+    },
+    "annotationIndependent": {
+      "hint": "Seleziona una destinazione per proiettare. La nota appare sopra ciò che è già proiettato; le altre destinazioni non cambiano.",
+      "hintShare": "Scegli il layout del palco e seleziona una destinazione. Lo schermo diviso resta disponibile; barre e angoli stanno sopra senza ridurre ciò che è già proiettato.",
+      "layoutHint": "Guarda dove appare la nota sullo schermo condiviso del palco."
+    },
+    "fundos": {
+      "title": "Sottofondi musicali",
+      "system": "Sottofondi predefiniti",
+      "user": "I tuoi sottofondi",
+      "playAll": "Riproduci tutti",
+      "shuffle": "Casuale",
+      "loop": "Ripeti",
+      "emptySystem": "Nessun sottofondo predefinito scaricato sul desktop.",
+      "emptyUser": "Nessun tuo sottofondo sul desktop.",
+      "pending": "{count} sottofondi predefiniti non ancora scaricati. Scaricali sul desktop.",
+      "unavailable": "Aggiorna il desktop per controllare i sottofondi musicali.",
+      "downloadTitle": "Da scaricare",
+      "downloadAll": "Scarica tutti",
+      "download": "Scarica",
+      "cancelQueue": "Annulla coda",
+      "downloading": "Download in corso…",
+      "queued": "In coda",
+      "collapse": "Comprimi",
+      "expand": "Espandi"
+    },
     "video": {
       "independent": "Proiezione indipendente",
       "independentHint": "Controlla le destinazioni e tocca la freccia di proiezione.",
