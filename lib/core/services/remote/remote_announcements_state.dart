@@ -8,9 +8,13 @@ class RemoteAnnouncement {
     this.inCarousel = false,
     this.fileCount = 0,
     this.fileName = '',
+    this.projecting = false,
   });
   final String id, title, kind, text, fileName;
   final bool inCarousel;
+
+  /// No ar pelo play da linha no desktop (o botão vira parar).
+  final bool projecting;
   final int fileCount;
   bool get supportsCarousel => kind == 'text' || kind == 'images';
   Map<String, dynamic> toJson() => {
@@ -21,6 +25,7 @@ class RemoteAnnouncement {
     'inCarousel': inCarousel,
     'fileCount': fileCount,
     'fileName': fileName,
+    if (projecting) 'projecting': true,
   };
 }
 
@@ -100,6 +105,7 @@ class RemoteAnnouncementsState {
               fileName: item['fileName'] as String? ?? '',
               fileCount: (item['fileCount'] as num?)?.toInt() ?? 0,
               inCarousel: item['inCarousel'] == true,
+              projecting: item['projecting'] == true,
             ),
           );
         }

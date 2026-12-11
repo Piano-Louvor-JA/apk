@@ -543,6 +543,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "投影先をチェックしてください。タイマーは投影中の内容の上に表示され、他の投影先は変わりません。",
+      "hintShare": "ステージのレイアウトを選び、投影先をチェックしてください。画面分割も使えます。帯と角は投影中の内容を縮めずに上に重なります。",
+      "layoutTitle": "ステージのレイアウト",
+      "layoutHint": "共有画面でタイマーが表示される位置を確認します。",
+      "stop": "独立投影を終了",
+      "layout_split": "画面分割",
+      "layout_footer": "下部",
+      "layout_header": "上部",
+      "layout_bottom-center": "下中央",
+      "layout_top-center": "上中央",
+      "layout_corner-tl": "左上",
+      "layout_corner-tr": "右上",
+      "layout_corner-bl": "左下",
+      "layout_corner-br": "右下"
+    },
+    "annotationIndependent": {
+      "hint": "投影先にチェックを入れてください。メモは投影中の内容の上に表示され、他の投影先は変わりません。",
+      "hintShare": "ステージのレイアウトを選んで投影先にチェックを入れてください。画面分割も使えます。帯や隅の表示は投影中の内容を縮めずに重なります。",
+      "layoutHint": "共有画面のどこにメモが表示されるかを確認できます。"
+    },
+    "fundos": {
+      "title": "BGM",
+      "system": "標準のBGM",
+      "user": "ユーザーのBGM",
+      "playAll": "すべて再生",
+      "shuffle": "シャッフル",
+      "loop": "リピート",
+      "emptySystem": "パソコンに標準のBGMがダウンロードされていません。",
+      "emptyUser": "パソコンにユーザーのBGMがありません。",
+      "pending": "標準のBGMが{count}件未ダウンロードです。パソコンでダウンロードしてください。",
+      "unavailable": "BGMを操作するにはパソコンのアプリを更新してください。",
+      "downloadTitle": "ダウンロード待ち",
+      "downloadAll": "すべてダウンロード",
+      "download": "ダウンロード",
+      "cancelQueue": "キューを取り消す",
+      "downloading": "ダウンロード中…",
+      "queued": "待機中",
+      "collapse": "折りたたむ",
+      "expand": "展開"
+    },
     "video": {
       "independent": "独立投影",
       "independentHint": "出力先を確認して投影矢印をタップしてください。",

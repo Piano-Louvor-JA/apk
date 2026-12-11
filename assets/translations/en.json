@@ -543,6 +543,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Check a destination to project. The timer appears over what is already projected; other destinations don't change.",
+      "hintShare": "Choose the stage layout and check a destination. Split screen is still available; bars and corners sit on top without shrinking what is already projected.",
+      "layoutTitle": "Stage layout",
+      "layoutHint": "See where the timer appears on the shared screen.",
+      "stop": "Stop independent projection",
+      "layout_split": "Split screen",
+      "layout_footer": "Footer",
+      "layout_header": "Top",
+      "layout_bottom-center": "Bottom center",
+      "layout_top-center": "Top center",
+      "layout_corner-tl": "Top left corner",
+      "layout_corner-tr": "Top right corner",
+      "layout_corner-bl": "Bottom left corner",
+      "layout_corner-br": "Bottom right corner"
+    },
+    "annotationIndependent": {
+      "hint": "Check a target to project. The note appears over what is already projected; other targets don't change.",
+      "hintShare": "Choose the stage layout and check a target. Split screen is still available; bars and corners sit on top without shrinking what is already projected.",
+      "layoutHint": "See where the note appears on the shared stage screen."
+    },
+    "fundos": {
+      "title": "Background music",
+      "system": "Default backgrounds",
+      "user": "Your backgrounds",
+      "playAll": "Play all",
+      "shuffle": "Shuffle",
+      "loop": "Repeat",
+      "emptySystem": "No default background downloaded on the desktop.",
+      "emptyUser": "No backgrounds of yours on the desktop.",
+      "pending": "{count} default backgrounds not downloaded yet. Download them on the desktop.",
+      "unavailable": "Update the desktop to control background music.",
+      "downloadTitle": "To download",
+      "downloadAll": "Download all",
+      "download": "Download",
+      "cancelQueue": "Cancel queue",
+      "downloading": "Downloading…",
+      "queued": "Queued",
+      "collapse": "Collapse",
+      "expand": "Expand"
+    },
     "video": {
       "independent": "Independent projection",
       "independentHint": "Check the destinations and tap the project arrow.",

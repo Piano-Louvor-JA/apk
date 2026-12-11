@@ -5,9 +5,11 @@ import 'dart:math';
 
 import 'remote_announcements_state.dart';
 import 'remote_playlist_state.dart';
+import 'remote_fundos_state.dart';
 import 'remote_sabbath_state.dart';
 export 'remote_sabbath_state.dart';
 export 'remote_playlist_state.dart';
+export 'remote_fundos_state.dart';
 export 'remote_announcements_state.dart';
 
 /// Protocolo "LouvorJA Remote v1" — JSON sobre WebSocket.
@@ -107,15 +109,46 @@ enum RemoteAction {
   timerRemoveMark('timer.removeMark'),
   timerClearMarks('timer.clearMarks'),
   timerToggleProjection('timer.toggleProjection'),
+  // Projeção independente dos temporizadores (Sobrepor/Compartilhar + formato).
+  timerSetIndependentMode('timer.setIndependentMode'),
+  timerSetIndependentLayout('timer.setIndependentLayout'),
+  timerSetIndependentTarget('timer.setIndependentTarget'),
+  timerStopIndependent('timer.stopIndependent'),
   countdownStart('countdown.start'),
   countdownPause('countdown.pause'),
   countdownReset('countdown.reset'),
   countdownSaveMark('countdown.saveMark'),
   countdownSetDuration('countdown.setDuration'),
   countdownToggleProjection('countdown.toggleProjection'),
+  countdownSetIndependentMode('countdown.setIndependentMode'),
+  countdownSetIndependentLayout('countdown.setIndependentLayout'),
+  countdownSetIndependentTarget('countdown.setIndependentTarget'),
+  countdownStopIndependent('countdown.stopIndependent'),
   // Fase 2 — clock e random.
   clockSetConfig('clock.setConfig'),
   clockToggleProjection('clock.toggleProjection'),
+  clockSetIndependentMode('clock.setIndependentMode'),
+  clockSetIndependentLayout('clock.setIndependentLayout'),
+  clockSetIndependentTarget('clock.setIndependentTarget'),
+  clockStopIndependent('clock.stopIndependent'),
+  // Projeção independente das anotações (liturgia e textos dos anúncios).
+  annotationSetIndependentMode('annotation.setIndependentMode'),
+  annotationSetIndependentLayout('annotation.setIndependentLayout'),
+  annotationSetIndependentTarget('annotation.setIndependentTarget'),
+  annotationStopIndependent('annotation.stopIndependent'),
+  // Fundos musicais (player do módulo no desktop).
+  fundosRefresh('fundos.refresh'),
+  fundosToggle('fundos.toggle'),
+  fundosPlayAll('fundos.playAll'),
+  fundosPause('fundos.pause'),
+  fundosStop('fundos.stop'),
+  fundosSeek('fundos.seek'),
+  fundosSetVolume('fundos.setVolume'),
+  fundosToggleMute('fundos.toggleMute'),
+  fundosToggleLoop('fundos.toggleLoop'),
+  fundosDownload('fundos.download'),
+  fundosDownloadAll('fundos.downloadAll'),
+  fundosCancelDownloads('fundos.cancelDownloads'),
   randomSetMode('random.setMode'),
   randomAddName('random.addName'),
   randomRemoveAvailable('random.removeAvailable'),
@@ -209,6 +242,8 @@ class RemoteCommand extends RemoteMessage {
     this.url,
     this.ratio,
     this.channel,
+    this.layout,
+    this.itemId,
   }) : assert(volume == null || (volume >= 0 && volume <= 100), 'volume 0-100'),
        assert(position == null || !position.isNegative, 'seek >= 0'),
        assert(durationMs == null || durationMs > 0, 'durationMs > 0');
@@ -233,6 +268,13 @@ class RemoteCommand extends RemoteMessage {
 
   /// Canal do vídeo do YouTube (youtube.play), para o histórico do desktop.
   final String? channel;
+
+  /// Formato no palco da projeção independente (split, footer, corner-br…).
+  final String? layout;
+
+  /// Anotação da projeção independente: `liturgy:<índice>` ou
+  /// `announcement:<id>`.
+  final String? itemId;
 
   /// Índice do item da liturgia (liturgy.select/toggleDone).
   final int? index;
@@ -293,6 +335,8 @@ class RemoteCommand extends RemoteMessage {
       if (url != null) 'url': url,
       if (ratio != null) 'ratio': ratio,
       if (channel != null) 'channel': channel,
+      if (layout != null) 'layout': layout,
+      if (itemId != null) 'itemId': itemId,
       if (mode != null) 'mode': mode,
     };
     return jsonEncode(map);
@@ -452,7 +496,9 @@ class RemotePlayerState extends RemoteMessage {
     this.randomModule,
     this.mediaModule,
     this.announcementsModule,
+    this.annotationIndependent,
     this.playlistModule,
+    this.fundosModule,
     this.sabbathModule,
     this.videoControls,
     this.idleVideoTargets = const [],
@@ -522,7 +568,13 @@ class RemotePlayerState extends RemoteMessage {
   final RemoteRandomState? randomModule;
   final RemoteMediaState? mediaModule;
   final RemoteAnnouncementsState? announcementsModule;
+
+  /// Projeção independente das anotações; null em desktops antigos.
+  final RemoteAnnotationIndependent? annotationIndependent;
   final RemotePlaylistState? playlistModule;
+
+  /// Fundos musicais do desktop; null em desktops antigos.
+  final RemoteFundosState? fundosModule;
   final RemoteSabbathState? sabbathModule;
   final RemoteVideoControls? videoControls;
 
@@ -643,12 +695,16 @@ class RemoteTimerState {
     required this.accumulatedMs,
     this.savedTimesMs = const [],
     required this.isProjecting,
+    this.independent,
   });
 
   final String status;
   final int accumulatedMs;
   final List<int> savedTimesMs;
   final bool isProjecting;
+
+  /// Projeção independente; null em desktops sem o recurso.
+  final RemoteTimerIndependent? independent;
 }
 
 /// Resultado de busca de hinos no catálogo do ALVO (ids corretos).
@@ -676,12 +732,16 @@ class RemoteClockState {
     required this.showSeconds,
     required this.format24h,
     required this.isProjecting,
+    this.independent,
   });
 
   final String style;
   final bool showSeconds;
   final bool format24h;
   final bool isProjecting;
+
+  /// Projeção independente; null em desktops sem o recurso.
+  final RemoteTimerIndependent? independent;
 }
 
 /// Estado do sorteio do alvo (v2 fase 2).
@@ -732,6 +792,7 @@ class RemoteCountdownState {
     required this.finished,
     this.savedTimesMs = const [],
     required this.isProjecting,
+    this.independent,
   });
 
   final String status;
@@ -740,6 +801,78 @@ class RemoteCountdownState {
   final bool finished;
   final List<int> savedTimesMs;
   final bool isProjecting;
+
+  /// Projeção independente; null em desktops sem o recurso.
+  final RemoteTimerIndependent? independent;
+}
+
+/// Formatos no palco do modo Compartilhar (mesma ordem do desktop).
+const kRemoteShareLayouts = <String>[
+  'split',
+  'footer',
+  'header',
+  'bottom-center',
+  'top-center',
+  'corner-tl',
+  'corner-tr',
+  'corner-bl',
+  'corner-br',
+];
+
+/// Projeção independente de um temporizador (relógio, cronômetro, contagem).
+class RemoteTimerIndependent {
+  const RemoteTimerIndependent({
+    required this.mode,
+    required this.layout,
+    required this.layouts,
+    required this.live,
+    required this.monitors,
+    required this.remotes,
+  });
+
+  /// overlay (Sobrepor) ou share (Compartilhar).
+  final String mode;
+
+  /// Formato no palco usado no Compartilhar.
+  final String layout;
+  final List<String> layouts;
+
+  /// Algum destino está com o temporizador no ar.
+  final bool live;
+  final List<RemoteVideoTarget> monitors;
+
+  /// Conexões OBS e TVs do Palco.
+  final List<RemoteVideoTarget> remotes;
+}
+
+/// Projeção independente das anotações (um conteúdo por vez no desktop).
+class RemoteAnnotationIndependent {
+  const RemoteAnnotationIndependent({required this.itemId, required this.independent});
+
+  /// Anotação no ar (`liturgy:<índice>` ou `announcement:<id>`), ou null.
+  final String? itemId;
+  final RemoteTimerIndependent independent;
+
+  /// Estado visto por uma anotação: se outra está no ar, os destinos aparecem
+  /// livres e nada fica no ar (como o botão do desktop).
+  RemoteTimerIndependent forItem(String id) {
+    if (itemId == id) return independent;
+    RemoteVideoTarget free(RemoteVideoTarget t) => RemoteVideoTarget(
+      id: t.id,
+      label: t.label,
+      detail: t.detail,
+      selected: false,
+      enabled: t.enabled || t.onAir,
+    );
+    return RemoteTimerIndependent(
+      mode: independent.mode,
+      layout: independent.layout,
+      layouts: independent.layouts,
+      live: false,
+      monitors: independent.monitors.map(free).toList(),
+      remotes: independent.remotes.map(free).toList(),
+    );
+  }
 }
 
 /// Alvo → APK: resultado de um comando.
@@ -1104,7 +1237,9 @@ class RemoteProtocol {
       randomModule: _parseRandomModule(m['random']),
       mediaModule: _parseMediaModule(m['media']),
       announcementsModule: RemoteAnnouncementsState.parse(m['announcements']),
+      annotationIndependent: _parseAnnotationIndependent(m['annotation']),
       playlistModule: RemotePlaylistState.parse(m['playlist']),
+      fundosModule: RemoteFundosState.parse(m['fundos']),
       sabbathModule: RemoteSabbathState.parse(m['sabbath']),
       youtubeCanPlay: m['youtube'] is Map && (m['youtube'] as Map)['canPlay'] == true,
       youtubeLibraryKey: m['youtube'] is Map && (m['youtube'] as Map)['libraryKey'] is String
@@ -1205,6 +1340,7 @@ class RemoteProtocol {
       showSeconds: raw['showSeconds'] == true,
       format24h: raw['format24h'] == true,
       isProjecting: raw['isProjecting'] == true,
+      independent: _parseTimerIndependent(raw['independent']),
     );
   }
 
@@ -1313,6 +1449,40 @@ class RemoteProtocol {
           ? marks.whereType<num>().map((v) => v.toInt()).toList()
           : const [],
       isProjecting: raw['isProjecting'] == true,
+      independent: _parseTimerIndependent(raw['independent']),
+    );
+  }
+
+  static RemoteAnnotationIndependent? _parseAnnotationIndependent(Object? raw) {
+    if (raw is! Map) return null;
+    final independent = _parseTimerIndependent(raw['independent']);
+    if (independent == null) return null;
+    final itemId = raw['itemId'];
+    return RemoteAnnotationIndependent(
+      itemId: itemId is String && itemId.isNotEmpty ? itemId : null,
+      independent: independent,
+    );
+  }
+
+  static RemoteTimerIndependent? _parseTimerIndependent(Object? raw) {
+    if (raw is! Map) return null;
+    final mode = raw['mode'];
+    final layouts = raw['layouts'] is List
+        ? (raw['layouts'] as List)
+              .whereType<String>()
+              .where(kRemoteShareLayouts.contains)
+              .toList()
+        : const <String>[];
+    final layout = raw['layout'];
+    return RemoteTimerIndependent(
+      mode: mode == 'share' ? 'share' : 'overlay',
+      layout: layout is String && kRemoteShareLayouts.contains(layout)
+          ? layout
+          : 'split',
+      layouts: layouts.isEmpty ? kRemoteShareLayouts : layouts,
+      live: raw['live'] == true,
+      monitors: _parseVideoTargets(raw['monitors']),
+      remotes: _parseVideoTargets(raw['remotes']),
     );
   }
 
@@ -1333,6 +1503,7 @@ class RemoteProtocol {
           ? marks.whereType<num>().map((v) => v.toInt()).toList()
           : const [],
       isProjecting: raw['isProjecting'] == true,
+      independent: _parseTimerIndependent(raw['independent']),
     );
   }
 }

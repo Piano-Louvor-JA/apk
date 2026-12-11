@@ -543,6 +543,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "투사할 대상을 선택하세요. 타이머는 현재 투사 중인 화면 위에 표시되며 다른 대상은 바뀌지 않습니다.",
+      "hintShare": "무대 레이아웃을 고르고 대상을 선택하세요. 화면 분할도 계속 사용할 수 있으며, 띠와 모서리는 투사 중인 화면을 줄이지 않고 위에 표시됩니다.",
+      "layoutTitle": "무대 레이아웃",
+      "layoutHint": "공유 화면에서 타이머가 표시되는 위치를 확인하세요.",
+      "stop": "독립 투사 종료",
+      "layout_split": "화면 분할",
+      "layout_footer": "하단",
+      "layout_header": "상단",
+      "layout_bottom-center": "하단 중앙",
+      "layout_top-center": "상단 중앙",
+      "layout_corner-tl": "왼쪽 위 모서리",
+      "layout_corner-tr": "오른쪽 위 모서리",
+      "layout_corner-bl": "왼쪽 아래 모서리",
+      "layout_corner-br": "오른쪽 아래 모서리"
+    },
+    "annotationIndependent": {
+      "hint": "투사할 대상을 선택하세요. 메모는 이미 투사 중인 내용 위에 표시되며 다른 대상은 바뀌지 않습니다.",
+      "hintShare": "무대 레이아웃을 고르고 대상을 선택하세요. 화면 분할도 계속 쓸 수 있고, 띠와 모서리는 투사 중인 내용을 줄이지 않고 위에 표시됩니다.",
+      "layoutHint": "공유 화면에서 메모가 표시되는 위치를 확인하세요."
+    },
+    "fundos": {
+      "title": "배경 음악",
+      "system": "기본 배경 음악",
+      "user": "사용자 배경 음악",
+      "playAll": "모두 재생",
+      "shuffle": "셔플",
+      "loop": "반복",
+      "emptySystem": "컴퓨터에 다운로드된 기본 배경 음악이 없습니다.",
+      "emptyUser": "컴퓨터에 사용자 배경 음악이 없습니다.",
+      "pending": "기본 배경 음악 {count}개가 아직 다운로드되지 않았습니다. 컴퓨터에서 다운로드하세요.",
+      "unavailable": "배경 음악을 제어하려면 컴퓨터 앱을 업데이트하세요.",
+      "downloadTitle": "다운로드할 항목",
+      "downloadAll": "모두 다운로드",
+      "download": "다운로드",
+      "cancelQueue": "대기열 취소",
+      "downloading": "다운로드 중…",
+      "queued": "대기 중",
+      "collapse": "접기",
+      "expand": "펼치기"
+    },
     "video": {
       "independent": "독립 투영",
       "independentHint": "대상을 확인하고 투영 화살표를 탭하세요.",

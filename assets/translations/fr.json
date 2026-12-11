@@ -543,6 +543,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Cochez une destination pour projeter. Le minuteur apparaît par-dessus ce qui est déjà projeté ; les autres destinations ne changent pas.",
+      "hintShare": "Choisissez la disposition sur scène et cochez une destination. Le partage d'écran reste disponible ; bandes et coins se superposent sans réduire ce qui est déjà projeté.",
+      "layoutTitle": "Disposition sur scène",
+      "layoutHint": "Voyez où le minuteur apparaît sur l'écran partagé.",
+      "stop": "Arrêter la projection indépendante",
+      "layout_split": "Écran partagé",
+      "layout_footer": "Pied de page",
+      "layout_header": "Haut",
+      "layout_bottom-center": "Centre bas",
+      "layout_top-center": "Centre haut",
+      "layout_corner-tl": "Coin supérieur gauche",
+      "layout_corner-tr": "Coin supérieur droit",
+      "layout_corner-bl": "Coin inférieur gauche",
+      "layout_corner-br": "Coin inférieur droit"
+    },
+    "annotationIndependent": {
+      "hint": "Cochez une destination pour projeter. L'annotation apparaît par-dessus ce qui est déjà projeté ; les autres destinations ne changent pas.",
+      "hintShare": "Choisissez la disposition sur scène et cochez une destination. L'écran partagé reste disponible ; bandes et coins se superposent sans réduire ce qui est déjà projeté.",
+      "layoutHint": "Voyez où l'annotation apparaît sur l'écran partagé."
+    },
+    "fundos": {
+      "title": "Fonds musicaux",
+      "system": "Fonds par défaut",
+      "user": "Vos fonds",
+      "playAll": "Tout lire",
+      "shuffle": "Aléatoire",
+      "loop": "Répéter",
+      "emptySystem": "Aucun fond par défaut téléchargé sur l'ordinateur.",
+      "emptyUser": "Aucun de vos fonds sur l'ordinateur.",
+      "pending": "{count} fonds par défaut pas encore téléchargés. Téléchargez-les sur l'ordinateur.",
+      "unavailable": "Mettez à jour l'ordinateur pour contrôler les fonds musicaux.",
+      "downloadTitle": "À télécharger",
+      "downloadAll": "Tout télécharger",
+      "download": "Télécharger",
+      "cancelQueue": "Annuler la file",
+      "downloading": "Téléchargement…",
+      "queued": "En file",
+      "collapse": "Réduire",
+      "expand": "Développer"
+    },
     "video": {
       "independent": "Projection indépendante",
       "independentHint": "Vérifiez les destinations et touchez la flèche de projection.",

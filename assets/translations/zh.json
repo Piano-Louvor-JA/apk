@@ -543,6 +543,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "勾选一个投影目标。计时器会显示在当前投影内容之上；其他目标不变。",
+      "hintShare": "选择舞台布局并勾选目标。仍可分屏；横条和角落会叠加显示，不会缩小当前投影。",
+      "layoutTitle": "舞台布局",
+      "layoutHint": "查看计时器在共享屏幕上的位置。",
+      "stop": "结束独立投影",
+      "layout_split": "分屏",
+      "layout_footer": "底部",
+      "layout_header": "顶部",
+      "layout_bottom-center": "底部居中",
+      "layout_top-center": "顶部居中",
+      "layout_corner-tl": "左上角",
+      "layout_corner-tr": "右上角",
+      "layout_corner-bl": "左下角",
+      "layout_corner-br": "右下角"
+    },
+    "annotationIndependent": {
+      "hint": "勾选一个投影目标。备注会显示在已投影内容的上方，其他目标不变。",
+      "hintShare": "选择舞台布局并勾选目标。仍可使用分屏；横条和角落会叠加显示，不会缩小已投影的内容。",
+      "layoutHint": "查看备注在共享屏幕上的显示位置。"
+    },
+    "fundos": {
+      "title": "背景音乐",
+      "system": "默认背景音乐",
+      "user": "用户背景音乐",
+      "playAll": "全部播放",
+      "shuffle": "随机播放",
+      "loop": "重复",
+      "emptySystem": "电脑上没有已下载的默认背景音乐。",
+      "emptyUser": "电脑上没有用户背景音乐。",
+      "pending": "还有 {count} 首默认背景音乐未下载，请在电脑上下载。",
+      "unavailable": "请更新电脑端应用以控制背景音乐。",
+      "downloadTitle": "待下载",
+      "downloadAll": "全部下载",
+      "download": "下载",
+      "cancelQueue": "取消队列",
+      "downloading": "正在下载…",
+      "queued": "排队中",
+      "collapse": "收起",
+      "expand": "展开"
+    },
     "video": {
       "independent": "独立投影",
       "independentHint": "检查目标并点按投影箭头。",
