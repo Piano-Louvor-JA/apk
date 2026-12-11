@@ -366,7 +366,10 @@
     "languageChinese": "中文",
     "languageTurkish": "Türkçe",
     "languageArabic": "العربية",
-    "languageHindi": "हिन्दी"
+    "languageHindi": "हिन्दी",
+    "languageItalian": "Italiano",
+    "languageDutch": "Nederlands",
+    "languagePolish": "Polski"
   },
   "timer": {
     "save": "Guardar",
@@ -543,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Marque un destino para proyectar. El temporizador aparece sobre lo que ya se proyecta; los demás destinos no cambian.",
+      "hintShare": "Elija el formato en el escenario y marque un destino. Dividir la pantalla sigue disponible; las franjas y esquinas quedan encima sin encoger lo que ya se proyecta.",
+      "layoutTitle": "Formato en el escenario",
+      "layoutHint": "Vea dónde aparece el temporizador en la pantalla compartida.",
+      "stop": "Finalizar proyección independiente",
+      "layout_split": "Dividir pantalla",
+      "layout_footer": "Pie",
+      "layout_header": "Arriba",
+      "layout_bottom-center": "Centro inferior",
+      "layout_top-center": "Centro superior",
+      "layout_corner-tl": "Esquina superior izquierda",
+      "layout_corner-tr": "Esquina superior derecha",
+      "layout_corner-bl": "Esquina inferior izquierda",
+      "layout_corner-br": "Esquina inferior derecha"
+    },
+    "annotationIndependent": {
+      "hint": "Marque un destino para proyectar. La anotación aparece sobre lo que ya está proyectado; los demás destinos no cambian.",
+      "hintShare": "Elija el formato en el escenario y marque un destino. Dividir la pantalla sigue disponible; las franjas y esquinas quedan encima sin achicar lo que ya está proyectado.",
+      "layoutHint": "Vea en el escenario dónde aparece la anotación en la pantalla compartida."
+    },
+    "fundos": {
+      "title": "Fondos musicales",
+      "system": "Fondos predeterminados",
+      "user": "Fondos del usuario",
+      "playAll": "Reproducir todos",
+      "shuffle": "Aleatorio",
+      "loop": "Repetir",
+      "emptySystem": "Ningún fondo predeterminado descargado en el escritorio.",
+      "emptyUser": "Ningún fondo del usuario en el escritorio.",
+      "pending": "{count} fondos predeterminados aún sin descargar. Descárguelos en el escritorio.",
+      "unavailable": "Actualice el escritorio para controlar los fondos musicales.",
+      "downloadTitle": "Para descargar",
+      "downloadAll": "Descargar todos",
+      "download": "Descargar",
+      "cancelQueue": "Cancelar cola",
+      "downloading": "Descargando…",
+      "queued": "En cola",
+      "collapse": "Contraer",
+      "expand": "Expandir"
+    },
     "video": {
       "independent": "Proyección independiente",
       "independentHint": "Marque los destinos y toque la flecha de proyectar.",
@@ -700,7 +744,11 @@
     "shuffle": "Reproducir aleatorio",
     "appendQueue": "Agregar a la cola",
     "appendedQueue": "Agregado a la cola: {} canción(es)",
-    "playAll": "Reproducir todo"
+    "playAll": "Reproducir todo",
+    "convite_titulo": "Catálogo en construcción",
+    "convite_catalogo": "El catálogo musical aún no está disponible en tu idioma. Únete a la comunidad y ayuda a formar el catálogo de LouvorJA en tu propio idioma.",
+    "convite_hint": "La vista previa muestra el catálogo en portugués — pronto en tu idioma, con tu ayuda.",
+    "convite_ver_pt": "Ver en portugués"
   },
   "offline": {
     "sectionTitle": "Modo sin conexión",
@@ -927,5 +975,38 @@
       "later": "Recordar después",
       "never": "No volver a preguntar"
     }
+  },
+  "fundos": {
+    "title": "Fondos musicales",
+    "system": "Fondos predeterminados",
+    "user": "Tus fondos",
+    "playAll": "Reproducir todos",
+    "shuffle": "Aleatorio",
+    "loop": "Repetir",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "stop": "Detener",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "emptySystem": "Aún no se descargó ningún fondo predeterminado.",
+    "emptyUser": "Aún no tienes fondos. Importa un audio del teléfono.",
+    "pending": "{count} fondos predeterminados para descargar",
+    "downloadTitle": "Para descargar",
+    "downloadAll": "Descargar todos",
+    "download": "Descargar",
+    "cancelQueue": "Cancelar cola",
+    "downloading": "Descargando…",
+    "queued": "En cola",
+    "downloadError": "No se pudo descargar \"{name}\". Inténtalo de nuevo.",
+    "collapse": "Contraer",
+    "expand": "Expandir",
+    "import": "Importar audio",
+    "invalidFile": "Archivo no compatible. Usa MP3, M4A, AAC, WAV, OGG o FLAC.",
+    "rename": "Renombrar",
+    "deleteTitle": "Eliminar fondo",
+    "deleteSystemMessage": "\"{name}\" se borrará del teléfono. Puedes volver a descargarlo después.",
+    "deleteUserMessage": "\"{name}\" se borrará del teléfono.",
+    "playError": "No se pudo reproducir este fondo.",
+    "unsupported": "Los fondos musicales están disponibles en la app de Android e iOS."
   }
 }

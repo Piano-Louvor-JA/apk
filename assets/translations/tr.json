@@ -366,7 +366,10 @@
     "languageChinese": "中文",
     "languageTurkish": "Türkçe",
     "languageArabic": "العربية",
-    "languageHindi": "हिन्दी"
+    "languageHindi": "हिन्दी",
+    "languageItalian": "Italiano",
+    "languageDutch": "Nederlands",
+    "languagePolish": "Polski"
   },
   "timer": {
     "save": "Kaydet",
@@ -543,6 +546,47 @@
         "url": "URL"
       }
     },
+    "timerIndependent": {
+      "hint": "Yansıtmak için bir hedef işaretleyin. Zamanlayıcı yansıtılan içeriğin üstünde görünür; diğer hedefler değişmez.",
+      "hintShare": "Sahne düzenini seçin ve bir hedef işaretleyin. Ekranı bölme hâlâ kullanılabilir; şeritler ve köşeler yansıtılanı küçültmeden üstte durur.",
+      "layoutTitle": "Sahne düzeni",
+      "layoutHint": "Zamanlayıcının paylaşılan ekranda nerede göründüğünü görün.",
+      "stop": "Bağımsız yansıtmayı bitir",
+      "layout_split": "Ekranı böl",
+      "layout_footer": "Alt bilgi",
+      "layout_header": "Üst",
+      "layout_bottom-center": "Alt orta",
+      "layout_top-center": "Üst orta",
+      "layout_corner-tl": "Sol üst köşe",
+      "layout_corner-tr": "Sağ üst köşe",
+      "layout_corner-bl": "Sol alt köşe",
+      "layout_corner-br": "Sağ alt köşe"
+    },
+    "annotationIndependent": {
+      "hint": "Yansıtmak için bir hedef işaretleyin. Not, yansıtılan içeriğin üzerinde görünür; diğer hedefler değişmez.",
+      "hintShare": "Sahne düzenini seçip bir hedef işaretleyin. Ekranı bölme kullanılabilir; şeritler ve köşeler yansıtılan içeriği küçültmeden üstte durur.",
+      "layoutHint": "Notun paylaşılan ekranda nerede görüneceğini görün."
+    },
+    "fundos": {
+      "title": "Fon müzikleri",
+      "system": "Varsayılan fonlar",
+      "user": "Kullanıcı fonları",
+      "playAll": "Tümünü çal",
+      "shuffle": "Karışık",
+      "loop": "Tekrarla",
+      "emptySystem": "Bilgisayarda indirilmiş varsayılan fon yok.",
+      "emptyUser": "Bilgisayarda kullanıcı fonu yok.",
+      "pending": "{count} varsayılan fon henüz indirilmedi. Bilgisayardan indirin.",
+      "unavailable": "Fon müziklerini kontrol etmek için bilgisayardaki uygulamayı güncelleyin.",
+      "downloadTitle": "İndirilecekler",
+      "downloadAll": "Tümünü indir",
+      "download": "İndir",
+      "cancelQueue": "Kuyruğu iptal et",
+      "downloading": "İndiriliyor…",
+      "queued": "Sırada",
+      "collapse": "Daralt",
+      "expand": "Genişlet"
+    },
     "video": {
       "independent": "Bağımsız yansıtma",
       "independentHint": "Hedefleri kontrol edin ve yansıtma okuna dokunun.",
@@ -700,7 +744,11 @@
     "shuffle": "Karışık çal",
     "appendQueue": "Sıraya ekle",
     "appendedQueue": "Sıraya eklendi: {} ilahi",
-    "playAll": "Tümünü oynat"
+    "playAll": "Tümünü oynat",
+    "convite_titulo": "Katalog yapım aşamasında",
+    "convite_catalogo": "Müzik kataloğu dilinizde henüz mevcut değil. Topluluğa katılın ve LouvorJA kataloğunun kendi dilinizde oluşmasına yardımcı olun.",
+    "convite_hint": "Önizleme Portekizce kataloğu gösteriyor — yardımınızla yakında dilinizde.",
+    "convite_ver_pt": "Portekizce görüntüle"
   },
   "offline": {
     "sectionTitle": "Çevrimdışı mod",
@@ -927,5 +975,38 @@
       "later": "Sonra hatırlat",
       "never": "Bir daha sorma"
     }
+  },
+  "fundos": {
+    "title": "Fon müzikleri",
+    "system": "Varsayılan parçalar",
+    "user": "Sizin parçalarınız",
+    "playAll": "Tümünü çal",
+    "shuffle": "Karışık",
+    "loop": "Tekrarla",
+    "play": "Çal",
+    "pause": "Duraklat",
+    "stop": "Durdur",
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
+    "emptySystem": "Henüz varsayılan parça indirilmedi.",
+    "emptyUser": "Henüz parçanız yok. Telefondan ses içe aktarın.",
+    "pending": "İndirilecek {count} varsayılan parça",
+    "downloadTitle": "İndirilecekler",
+    "downloadAll": "Tümünü indir",
+    "download": "İndir",
+    "cancelQueue": "Kuyruğu iptal et",
+    "downloading": "İndiriliyor…",
+    "queued": "Sırada",
+    "downloadError": "\"{name}\" indirilemedi. Tekrar deneyin.",
+    "collapse": "Daralt",
+    "expand": "Genişlet",
+    "import": "Ses içe aktar",
+    "invalidFile": "Desteklenmeyen dosya. MP3, M4A, AAC, WAV, OGG veya FLAC kullanın.",
+    "rename": "Yeniden adlandır",
+    "deleteTitle": "Parçayı sil",
+    "deleteSystemMessage": "\"{name}\" telefondan silinecek. Daha sonra yeniden indirebilirsiniz.",
+    "deleteUserMessage": "\"{name}\" telefondan silinecek.",
+    "playError": "Bu parça çalınamadı.",
+    "unsupported": "Fon müzikleri Android ve iOS uygulamasında kullanılabilir."
   }
 }
