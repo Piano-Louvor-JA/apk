@@ -927,5 +927,38 @@
       "later": "稍后提醒",
       "never": "不再询问"
     }
+  },
+  "fundos": {
+    "title": "背景音乐",
+    "system": "默认曲目",
+    "user": "我的曲目",
+    "playAll": "全部播放",
+    "shuffle": "随机",
+    "loop": "重复",
+    "play": "播放",
+    "pause": "暂停",
+    "stop": "停止",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "emptySystem": "尚未下载任何默认曲目。",
+    "emptyUser": "还没有你的曲目。从手机导入音频。",
+    "pending": "{count} 首默认曲目待下载",
+    "downloadTitle": "待下载",
+    "downloadAll": "全部下载",
+    "download": "下载",
+    "cancelQueue": "取消队列",
+    "downloading": "正在下载…",
+    "queued": "排队中",
+    "downloadError": "无法下载“{name}”。请重试。",
+    "collapse": "收起",
+    "expand": "展开",
+    "import": "导入音频",
+    "invalidFile": "不支持的文件。请使用 MP3、M4A、AAC、WAV、OGG 或 FLAC。",
+    "rename": "重命名",
+    "deleteTitle": "删除曲目",
+    "deleteSystemMessage": "“{name}”将从手机中删除。之后可以重新下载。",
+    "deleteUserMessage": "“{name}”将从手机中删除。",
+    "playError": "无法播放此曲目。",
+    "unsupported": "背景音乐可在 Android 和 iOS 应用中使用。"
   }
 }

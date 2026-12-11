@@ -927,5 +927,38 @@
       "later": "나중에 알림",
       "never": "다시 묻지 않기"
     }
+  },
+  "fundos": {
+    "title": "배경 음악",
+    "system": "기본 트랙",
+    "user": "내 트랙",
+    "playAll": "모두 재생",
+    "shuffle": "셔플",
+    "loop": "반복",
+    "play": "재생",
+    "pause": "일시정지",
+    "stop": "정지",
+    "mute": "음소거",
+    "unmute": "음소거 해제",
+    "emptySystem": "아직 다운로드한 기본 트랙이 없습니다.",
+    "emptyUser": "아직 내 트랙이 없습니다. 휴대폰에서 오디오를 가져오세요.",
+    "pending": "다운로드할 기본 트랙 {count}개",
+    "downloadTitle": "다운로드할 항목",
+    "downloadAll": "모두 다운로드",
+    "download": "다운로드",
+    "cancelQueue": "대기열 취소",
+    "downloading": "다운로드 중…",
+    "queued": "대기 중",
+    "downloadError": "\"{name}\"을(를) 다운로드하지 못했습니다. 다시 시도하세요.",
+    "collapse": "접기",
+    "expand": "펼치기",
+    "import": "오디오 가져오기",
+    "invalidFile": "지원하지 않는 파일입니다. MP3, M4A, AAC, WAV, OGG 또는 FLAC을 사용하세요.",
+    "rename": "이름 바꾸기",
+    "deleteTitle": "트랙 삭제",
+    "deleteSystemMessage": "\"{name}\"이(가) 휴대폰에서 삭제됩니다. 나중에 다시 다운로드할 수 있습니다.",
+    "deleteUserMessage": "\"{name}\"이(가) 휴대폰에서 삭제됩니다.",
+    "playError": "이 트랙을 재생할 수 없습니다.",
+    "unsupported": "배경 음악은 Android 및 iOS 앱에서 사용할 수 있습니다."
   }
 }
