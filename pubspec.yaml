@@ -21,7 +21,7 @@ dependencies:
   crypto: ^3.0.8
 
   # Routing
-  go_router: ^18.1.4
+  go_router: ^18.2.0
 
   # Fonts
   # 9.0.0 troca TextTheme do Flutter por material_ui e não compila com ThemeData.
@@ -46,7 +46,7 @@ dependencies:
 
   # SVG rendering (logos e brand assets)
   flutter_markdown: ^0.7.6
-  flutter_svg: ^2.3.2
+  flutter_svg: ^2.5.1
 
   # Native splash runtime removal
   flutter_native_splash: ^2.4.6
@@ -56,7 +56,7 @@ dependencies:
   device_info_plus: ^13.3.0
 
   # Media
-  cached_network_image: ^4.0.7
+  cached_network_image: ^4.1.1
 
   # Code generation (runtime annotations)
   freezed_annotation: ^3.0.0
@@ -90,7 +90,7 @@ dependencies:
   # de multicast; Android segue no multicast_dns.
   bonsoir: ^7.1.6
   mobile_scanner: ^7.5.0
-  flutter_webrtc: ^1.6.3
+  flutter_webrtc: ^1.7.0
   qr_flutter: ^4.1.0
   flutter_secure_storage: ^11.2.0
   file_selector: ^1.1.0
