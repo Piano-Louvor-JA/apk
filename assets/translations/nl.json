@@ -934,5 +934,38 @@
       "later": "Herinner me later",
       "never": "Niet meer vragen"
     }
+  },
+  "fundos": {
+    "title": "Achtergrondmuziek",
+    "system": "Standaardnummers",
+    "user": "Jouw nummers",
+    "playAll": "Alles afspelen",
+    "shuffle": "Willekeurig",
+    "loop": "Herhalen",
+    "play": "Afspelen",
+    "pause": "Pauze",
+    "stop": "Stoppen",
+    "mute": "Dempen",
+    "unmute": "Dempen opheffen",
+    "emptySystem": "Nog geen standaardnummer gedownload.",
+    "emptyUser": "Je hebt nog geen nummers. Importeer audio van je telefoon.",
+    "pending": "{count} standaardnummers om te downloaden",
+    "downloadTitle": "Te downloaden",
+    "downloadAll": "Alles downloaden",
+    "download": "Downloaden",
+    "cancelQueue": "Wachtrij annuleren",
+    "downloading": "Downloaden…",
+    "queued": "In wachtrij",
+    "downloadError": "Kan \"{name}\" niet downloaden. Probeer het opnieuw.",
+    "collapse": "Inklappen",
+    "expand": "Uitklappen",
+    "import": "Audio importeren",
+    "invalidFile": "Bestand niet ondersteund. Gebruik MP3, M4A, AAC, WAV, OGG of FLAC.",
+    "rename": "Naam wijzigen",
+    "deleteTitle": "Nummer verwijderen",
+    "deleteSystemMessage": "\"{name}\" wordt van je telefoon verwijderd. Je kunt het later opnieuw downloaden.",
+    "deleteUserMessage": "\"{name}\" wordt van je telefoon verwijderd.",
+    "playError": "Kan dit nummer niet afspelen.",
+    "unsupported": "Achtergrondmuziek is beschikbaar in de Android- en iOS-app."
   }
 }
