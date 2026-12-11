@@ -934,5 +934,38 @@
       "later": "ذكّرني لاحقًا",
       "never": "لا تسأل مجددًا"
     }
+  },
+  "fundos": {
+    "title": "خلفيات موسيقية",
+    "system": "المقاطع الافتراضية",
+    "user": "مقاطعك",
+    "playAll": "تشغيل الكل",
+    "shuffle": "عشوائي",
+    "loop": "تكرار",
+    "play": "تشغيل",
+    "pause": "إيقاف مؤقت",
+    "stop": "إيقاف",
+    "mute": "كتم الصوت",
+    "unmute": "تشغيل الصوت",
+    "emptySystem": "لم يتم تنزيل أي مقطع افتراضي بعد.",
+    "emptyUser": "لا توجد مقاطع خاصة بك بعد. استورد صوتًا من الهاتف.",
+    "pending": "{count} مقاطع افتراضية للتنزيل",
+    "downloadTitle": "للتنزيل",
+    "downloadAll": "تنزيل الكل",
+    "download": "تنزيل",
+    "cancelQueue": "إلغاء القائمة",
+    "downloading": "جارٍ التنزيل…",
+    "queued": "في الانتظار",
+    "downloadError": "تعذر تنزيل \"{name}\". حاول مرة أخرى.",
+    "collapse": "طي",
+    "expand": "توسيع",
+    "import": "استيراد صوت",
+    "invalidFile": "ملف غير مدعوم. استخدم MP3 أو M4A أو AAC أو WAV أو OGG أو FLAC.",
+    "rename": "إعادة تسمية",
+    "deleteTitle": "حذف المقطع",
+    "deleteSystemMessage": "سيتم حذف \"{name}\" من الهاتف. يمكنك تنزيله مرة أخرى لاحقًا.",
+    "deleteUserMessage": "سيتم حذف \"{name}\" من الهاتف.",
+    "playError": "تعذر تشغيل هذا المقطع.",
+    "unsupported": "الخلفيات الموسيقية متاحة في تطبيق Android وiOS."
   }
 }

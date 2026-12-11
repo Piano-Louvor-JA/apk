@@ -934,5 +934,38 @@
       "later": "Recordar después",
       "never": "No volver a preguntar"
     }
+  },
+  "fundos": {
+    "title": "Fondos musicales",
+    "system": "Fondos predeterminados",
+    "user": "Tus fondos",
+    "playAll": "Reproducir todos",
+    "shuffle": "Aleatorio",
+    "loop": "Repetir",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "stop": "Detener",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "emptySystem": "Aún no se descargó ningún fondo predeterminado.",
+    "emptyUser": "Aún no tienes fondos. Importa un audio del teléfono.",
+    "pending": "{count} fondos predeterminados para descargar",
+    "downloadTitle": "Para descargar",
+    "downloadAll": "Descargar todos",
+    "download": "Descargar",
+    "cancelQueue": "Cancelar cola",
+    "downloading": "Descargando…",
+    "queued": "En cola",
+    "downloadError": "No se pudo descargar \"{name}\". Inténtalo de nuevo.",
+    "collapse": "Contraer",
+    "expand": "Expandir",
+    "import": "Importar audio",
+    "invalidFile": "Archivo no compatible. Usa MP3, M4A, AAC, WAV, OGG o FLAC.",
+    "rename": "Renombrar",
+    "deleteTitle": "Eliminar fondo",
+    "deleteSystemMessage": "\"{name}\" se borrará del teléfono. Puedes volver a descargarlo después.",
+    "deleteUserMessage": "\"{name}\" se borrará del teléfono.",
+    "playError": "No se pudo reproducir este fondo.",
+    "unsupported": "Los fondos musicales están disponibles en la app de Android e iOS."
   }
 }

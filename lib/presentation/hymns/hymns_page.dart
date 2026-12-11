@@ -382,6 +382,13 @@ class _HymnsViewState extends State<_HymnsView> {
             tooltip: 'youtube.open'.tr(),
             onPressed: () => context.push('/hymns/youtube'),
           ),
+          // Fundos musicais (baixar, importar e tocar no próprio celular)
+          IconButton(
+            key: const Key('hymns-fundos'),
+            icon: const Icon(TablerIcons.waveSquare),
+            tooltip: 'fundos.title'.tr(),
+            onPressed: () => context.push('/hymns/fundos'),
+          ),
           // Playlists (seleção de hinos do acervo, local)
           IconButton(
             icon: const Icon(Icons.queue_music),

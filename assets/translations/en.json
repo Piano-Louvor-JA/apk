@@ -934,5 +934,38 @@
       "later": "Remind me later",
       "never": "Don't ask again"
     }
+  },
+  "fundos": {
+    "title": "Background music",
+    "system": "Default tracks",
+    "user": "Your tracks",
+    "playAll": "Play all",
+    "shuffle": "Shuffle",
+    "loop": "Repeat",
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "emptySystem": "No default track downloaded yet.",
+    "emptyUser": "No tracks of yours yet. Import audio from your phone.",
+    "pending": "{count} default tracks to download",
+    "downloadTitle": "To download",
+    "downloadAll": "Download all",
+    "download": "Download",
+    "cancelQueue": "Cancel queue",
+    "downloading": "Downloading…",
+    "queued": "Queued",
+    "downloadError": "Couldn't download \"{name}\". Try again.",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "import": "Import audio",
+    "invalidFile": "Unsupported file. Use MP3, M4A, AAC, WAV, OGG or FLAC.",
+    "rename": "Rename",
+    "deleteTitle": "Delete track",
+    "deleteSystemMessage": "\"{name}\" will be removed from your phone. You can download it again later.",
+    "deleteUserMessage": "\"{name}\" will be removed from your phone.",
+    "playError": "Couldn't play this track.",
+    "unsupported": "Background music is available in the Android and iOS app."
   }
 }

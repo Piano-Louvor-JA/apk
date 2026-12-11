@@ -934,5 +934,38 @@
       "later": "Me le rappeler plus tard",
       "never": "Ne plus demander"
     }
+  },
+  "fundos": {
+    "title": "Fonds musicaux",
+    "system": "Fonds par défaut",
+    "user": "Vos fonds",
+    "playAll": "Tout lire",
+    "shuffle": "Aléatoire",
+    "loop": "Répéter",
+    "play": "Lire",
+    "pause": "Pause",
+    "stop": "Arrêter",
+    "mute": "Couper le son",
+    "unmute": "Rétablir le son",
+    "emptySystem": "Aucun fond par défaut téléchargé.",
+    "emptyUser": "Aucun fond personnel. Importez un audio du téléphone.",
+    "pending": "{count} fonds par défaut à télécharger",
+    "downloadTitle": "À télécharger",
+    "downloadAll": "Tout télécharger",
+    "download": "Télécharger",
+    "cancelQueue": "Annuler la file",
+    "downloading": "Téléchargement…",
+    "queued": "En attente",
+    "downloadError": "Impossible de télécharger « {name} ». Réessayez.",
+    "collapse": "Réduire",
+    "expand": "Développer",
+    "import": "Importer un audio",
+    "invalidFile": "Fichier non pris en charge. Utilisez MP3, M4A, AAC, WAV, OGG ou FLAC.",
+    "rename": "Renommer",
+    "deleteTitle": "Supprimer le fond",
+    "deleteSystemMessage": "« {name} » sera supprimé du téléphone. Vous pourrez le retélécharger.",
+    "deleteUserMessage": "« {name} » sera supprimé du téléphone.",
+    "playError": "Impossible de lire ce fond.",
+    "unsupported": "Les fonds musicaux sont disponibles dans l'app Android et iOS."
   }
 }

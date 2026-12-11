@@ -934,5 +934,38 @@
       "later": "Przypomnij mi później",
       "never": "Nie pytaj ponownie"
     }
+  },
+  "fundos": {
+    "title": "Podkłady muzyczne",
+    "system": "Podkłady domyślne",
+    "user": "Twoje podkłady",
+    "playAll": "Odtwórz wszystkie",
+    "shuffle": "Losowo",
+    "loop": "Powtarzaj",
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "stop": "Zatrzymaj",
+    "mute": "Wycisz",
+    "unmute": "Wyłącz wyciszenie",
+    "emptySystem": "Nie pobrano jeszcze żadnego podkładu domyślnego.",
+    "emptyUser": "Nie masz jeszcze podkładów. Zaimportuj dźwięk z telefonu.",
+    "pending": "Podkłady domyślne do pobrania: {count}",
+    "downloadTitle": "Do pobrania",
+    "downloadAll": "Pobierz wszystkie",
+    "download": "Pobierz",
+    "cancelQueue": "Anuluj kolejkę",
+    "downloading": "Pobieranie…",
+    "queued": "W kolejce",
+    "downloadError": "Nie udało się pobrać „{name}”. Spróbuj ponownie.",
+    "collapse": "Zwiń",
+    "expand": "Rozwiń",
+    "import": "Importuj dźwięk",
+    "invalidFile": "Nieobsługiwany plik. Użyj MP3, M4A, AAC, WAV, OGG lub FLAC.",
+    "rename": "Zmień nazwę",
+    "deleteTitle": "Usuń podkład",
+    "deleteSystemMessage": "„{name}” zostanie usunięty z telefonu. Możesz go później pobrać ponownie.",
+    "deleteUserMessage": "„{name}” zostanie usunięty z telefonu.",
+    "playError": "Nie udało się odtworzyć tego podkładu.",
+    "unsupported": "Podkłady muzyczne są dostępne w aplikacji na Androida i iOS."
   }
 }

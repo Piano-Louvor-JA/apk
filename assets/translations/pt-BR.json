@@ -934,5 +934,38 @@
       "later": "Lembrar depois",
       "never": "Não perguntar mais"
     }
+  },
+  "fundos": {
+    "title": "Fundos musicais",
+    "system": "Fundos padrões",
+    "user": "Fundos do usuário",
+    "playAll": "Tocar todos",
+    "shuffle": "Aleatório",
+    "loop": "Repetir",
+    "play": "Tocar",
+    "pause": "Pausar",
+    "stop": "Parar",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "emptySystem": "Nenhum fundo padrão baixado ainda.",
+    "emptyUser": "Nenhum fundo seu ainda. Importe um áudio do celular.",
+    "pending": "{count} fundos padrões para baixar",
+    "downloadTitle": "Para baixar",
+    "downloadAll": "Baixar todos",
+    "download": "Baixar",
+    "cancelQueue": "Cancelar fila",
+    "downloading": "Baixando…",
+    "queued": "Na fila",
+    "downloadError": "Não foi possível baixar \"{name}\". Tente de novo.",
+    "collapse": "Recolher",
+    "expand": "Expandir",
+    "import": "Importar áudio",
+    "invalidFile": "Arquivo não suportado. Use MP3, M4A, AAC, WAV, OGG ou FLAC.",
+    "rename": "Renomear",
+    "deleteTitle": "Excluir fundo",
+    "deleteSystemMessage": "\"{name}\" será apagado do celular. Você pode baixá-lo de novo depois.",
+    "deleteUserMessage": "\"{name}\" será apagado do celular.",
+    "playError": "Não foi possível tocar este fundo.",
+    "unsupported": "Fundos musicais estão disponíveis no app Android e iOS."
   }
 }

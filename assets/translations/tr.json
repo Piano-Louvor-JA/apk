@@ -934,5 +934,38 @@
       "later": "Sonra hatırlat",
       "never": "Bir daha sorma"
     }
+  },
+  "fundos": {
+    "title": "Fon müzikleri",
+    "system": "Varsayılan parçalar",
+    "user": "Sizin parçalarınız",
+    "playAll": "Tümünü çal",
+    "shuffle": "Karışık",
+    "loop": "Tekrarla",
+    "play": "Çal",
+    "pause": "Duraklat",
+    "stop": "Durdur",
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
+    "emptySystem": "Henüz varsayılan parça indirilmedi.",
+    "emptyUser": "Henüz parçanız yok. Telefondan ses içe aktarın.",
+    "pending": "İndirilecek {count} varsayılan parça",
+    "downloadTitle": "İndirilecekler",
+    "downloadAll": "Tümünü indir",
+    "download": "İndir",
+    "cancelQueue": "Kuyruğu iptal et",
+    "downloading": "İndiriliyor…",
+    "queued": "Sırada",
+    "downloadError": "\"{name}\" indirilemedi. Tekrar deneyin.",
+    "collapse": "Daralt",
+    "expand": "Genişlet",
+    "import": "Ses içe aktar",
+    "invalidFile": "Desteklenmeyen dosya. MP3, M4A, AAC, WAV, OGG veya FLAC kullanın.",
+    "rename": "Yeniden adlandır",
+    "deleteTitle": "Parçayı sil",
+    "deleteSystemMessage": "\"{name}\" telefondan silinecek. Daha sonra yeniden indirebilirsiniz.",
+    "deleteUserMessage": "\"{name}\" telefondan silinecek.",
+    "playError": "Bu parça çalınamadı.",
+    "unsupported": "Fon müzikleri Android ve iOS uygulamasında kullanılabilir."
   }
 }

@@ -934,5 +934,38 @@
       "later": "あとで通知",
       "never": "今後表示しない"
     }
+  },
+  "fundos": {
+    "title": "BGM",
+    "system": "標準トラック",
+    "user": "あなたのトラック",
+    "playAll": "すべて再生",
+    "shuffle": "シャッフル",
+    "loop": "リピート",
+    "play": "再生",
+    "pause": "一時停止",
+    "stop": "停止",
+    "mute": "ミュート",
+    "unmute": "ミュート解除",
+    "emptySystem": "標準トラックはまだダウンロードされていません。",
+    "emptyUser": "まだトラックがありません。スマホから音声を読み込んでください。",
+    "pending": "ダウンロード可能な標準トラック {count} 件",
+    "downloadTitle": "ダウンロード",
+    "downloadAll": "すべてダウンロード",
+    "download": "ダウンロード",
+    "cancelQueue": "キューを取り消す",
+    "downloading": "ダウンロード中…",
+    "queued": "待機中",
+    "downloadError": "「{name}」をダウンロードできませんでした。もう一度お試しください。",
+    "collapse": "折りたたむ",
+    "expand": "展開",
+    "import": "音声を読み込む",
+    "invalidFile": "対応していないファイルです。MP3、M4A、AAC、WAV、OGG、FLAC を使ってください。",
+    "rename": "名前を変更",
+    "deleteTitle": "トラックを削除",
+    "deleteSystemMessage": "「{name}」をスマホから削除します。あとで再ダウンロードできます。",
+    "deleteUserMessage": "「{name}」をスマホから削除します。",
+    "playError": "このトラックを再生できませんでした。",
+    "unsupported": "BGM は Android と iOS のアプリで使えます。"
   }
 }

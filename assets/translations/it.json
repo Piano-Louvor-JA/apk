@@ -934,5 +934,38 @@
       "later": "Ricordamelo più tardi",
       "never": "Non chiedere più"
     }
+  },
+  "fundos": {
+    "title": "Sottofondi musicali",
+    "system": "Sottofondi predefiniti",
+    "user": "I tuoi sottofondi",
+    "playAll": "Riproduci tutti",
+    "shuffle": "Casuale",
+    "loop": "Ripeti",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "stop": "Ferma",
+    "mute": "Disattiva audio",
+    "unmute": "Riattiva audio",
+    "emptySystem": "Nessun sottofondo predefinito scaricato.",
+    "emptyUser": "Non hai ancora sottofondi. Importa un audio dal telefono.",
+    "pending": "{count} sottofondi predefiniti da scaricare",
+    "downloadTitle": "Da scaricare",
+    "downloadAll": "Scarica tutti",
+    "download": "Scarica",
+    "cancelQueue": "Annulla coda",
+    "downloading": "Download in corso…",
+    "queued": "In coda",
+    "downloadError": "Impossibile scaricare \"{name}\". Riprova.",
+    "collapse": "Comprimi",
+    "expand": "Espandi",
+    "import": "Importa audio",
+    "invalidFile": "File non supportato. Usa MP3, M4A, AAC, WAV, OGG o FLAC.",
+    "rename": "Rinomina",
+    "deleteTitle": "Elimina sottofondo",
+    "deleteSystemMessage": "\"{name}\" verrà eliminato dal telefono. Potrai scaricarlo di nuovo più tardi.",
+    "deleteUserMessage": "\"{name}\" verrà eliminato dal telefono.",
+    "playError": "Impossibile riprodurre questo sottofondo.",
+    "unsupported": "I sottofondi musicali sono disponibili nell'app Android e iOS."
   }
 }
