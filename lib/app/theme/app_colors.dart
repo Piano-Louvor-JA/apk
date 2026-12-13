@@ -1,41 +1,46 @@
 /// Cores do design system LouvorJA PIANO.
 ///
-/// Fonte: pianolouvorja/app/src/design-system/tokens/colors.ts
-/// Tradução 1:1 dos tokens TypeScript/CSS para Flutter.
+/// PG-021 (EM-1): fonte canônica é o catálogo JSON
+/// `pianolouvorja/web packages/shared/tokens/tokens.json` (v1.0.0), gerado
+/// para Dart em `generated/ds_tokens.dart` (DsColors). Estas classes são a
+/// API pública do apk e delegam ao artefato gerado — equivalência 1:1
+/// garantida por `test/app/theme/tokens_sync_test.dart`.
 library;
 
 import 'package:flutter/material.dart';
 
+import 'generated/ds_tokens.dart' as ds;
+
 /// Cores de marca (fixas, não mudam com tema).
 abstract final class AppBrandColors {
   /// Azul de ação / destaque.
-  static const Color primary = Color(0xFF2196F3);
+  static const Color primary = ds.DsColors.brand_primary;
 
   /// Texto de marca em dark mode.
-  static const Color primarySoft = Color(0xFF9ECAFF);
+  static const Color primarySoft = ds.DsColors.brand_primary_soft;
 
   /// Verde-água secundário.
-  static const Color secondary = Color(0xFF78D6D2);
+  static const Color secondary = ds.DsColors.brand_secondary;
 
   /// Variante de azul.
-  static const Color brandBlueAlt = Color(0xFF0097D7);
+  static const Color brandBlueAlt = ds.DsColors.brand_brand_blue_alt;
 
   /// Amarelo do logo oficial.
-  static const Color brandYellow = Color(0xFFF8C800);
+  static const Color brandYellow = ds.DsColors.brand_brand_yellow;
 }
 
 /// Cores do tema "Ethereal Lumens" (dark, padrão).
 abstract final class EtherealLumensColors {
-  static const Color background = Color(0xFF131313);
-  static const Color surface = Color(0xFF131313);
-  static const Color surfaceElevated = Color(0xFF1E1E1E);
-  static const Color surfaceCard = Color(0xFF242424);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceContainerHigh = Color(0xFF2A2A2A);
-  static const Color surfaceVariant = Color(0xFF353534);
-  static const Color onSurface = Color(0xFFE5E2E1);
-  static const Color onSurfaceVariant = Color(0xFFBFC7D4);
-  static const Color onPrimary = Color(0xFF003258);
+  static const Color background = ds.DsColors.dark_background;
+  static const Color surface = ds.DsColors.dark_surface;
+  static const Color surfaceElevated = ds.DsColors.dark_surface_elevated;
+  static const Color surfaceCard = ds.DsColors.dark_surface_card;
+  static const Color surfaceContainer = ds.DsColors.dark_surface_container;
+  static const Color surfaceContainerHigh = ds.DsColors.dark_surface_container_high;
+  static const Color surfaceVariant = ds.DsColors.dark_surface_variant;
+  static const Color onSurface = ds.DsColors.dark_on_surface;
+  static const Color onSurfaceVariant = ds.DsColors.dark_on_surface_variant;
+  static const Color onPrimary = ds.DsColors.dark_on_primary;
   static const Color outline = Color(0x0DFFFFFF); // rgba(255,255,255,0.05)
   static const Color outlineStrong = Color(
     0x1AFFFFFF,
@@ -45,16 +50,16 @@ abstract final class EtherealLumensColors {
 
 /// Cores do tema "Luminous Clarity" (light).
 abstract final class LuminousClarityColors {
-  static const Color background = Color(0xFFF8F9FF);
-  static const Color surface = Color(0xFFF8F9FF);
-  static const Color surfaceElevated = Color(0xFFFFFFFF);
-  static const Color surfaceCard = Color(0xFFFFFFFF);
-  static const Color surfaceContainer = Color(0xFFEEEEEF);
-  static const Color surfaceContainerHigh = Color(0xFFE8E8EA);
-  static const Color surfaceVariant = Color(0xFFDFE3EB);
-  static const Color onSurface = Color(0xFF191C20);
-  static const Color onSurfaceVariant = Color(0xFF43474E);
-  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color background = ds.DsColors.light_background;
+  static const Color surface = ds.DsColors.light_surface;
+  static const Color surfaceElevated = ds.DsColors.light_surface_elevated;
+  static const Color surfaceCard = ds.DsColors.light_surface_card;
+  static const Color surfaceContainer = ds.DsColors.light_surface_container;
+  static const Color surfaceContainerHigh = ds.DsColors.light_surface_container_high;
+  static const Color surfaceVariant = ds.DsColors.light_surface_variant;
+  static const Color onSurface = ds.DsColors.light_on_surface;
+  static const Color onSurfaceVariant = ds.DsColors.light_on_surface_variant;
+  static const Color onPrimary = ds.DsColors.light_on_primary;
   static const Color outline = Color(0x0F000000); // rgba(0,0,0,0.06)
   static const Color outlineStrong = Color(0x1A000000); // rgba(0,0,0,0.10)
   static const Color primarySoft = Color(0xFF0061A4);
