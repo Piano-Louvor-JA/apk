@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "「{name}」をスマホから削除します。",
     "playError": "このトラックを再生できませんでした。",
     "unsupported": "BGM は Android と iOS のアプリで使えます。"
+  },
+  "a11y": {
+    "openPlayer": "メディアプレーヤーを開く",
+    "closeVolumeControl": "音量コントロールを閉じる",
+    "verse": "節"
   }
 }

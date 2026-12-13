@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" will be removed from your phone.",
     "playError": "Couldn't play this track.",
     "unsupported": "Background music is available in the Android and iOS app."
+  },
+  "a11y": {
+    "openPlayer": "Open media player",
+    "closeVolumeControl": "Close volume control",
+    "verse": "Verse"
   }
 }

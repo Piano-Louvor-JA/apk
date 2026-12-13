@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" फ़ोन से हटा दिया जाएगा।",
     "playError": "यह ट्रैक नहीं चल सका।",
     "unsupported": "बैकग्राउंड संगीत Android और iOS ऐप में उपलब्ध है।"
+  },
+  "a11y": {
+    "openPlayer": "मीडिया प्लेयर खोलें",
+    "closeVolumeControl": "वॉल्यूम नियंत्रण बंद करें",
+    "verse": "पद"
   }
 }

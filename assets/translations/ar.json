@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "سيتم حذف \"{name}\" من الهاتف.",
     "playError": "تعذر تشغيل هذا المقطع.",
     "unsupported": "الخلفيات الموسيقية متاحة في تطبيق Android وiOS."
+  },
+  "a11y": {
+    "openPlayer": "فتح مشغل الوسائط",
+    "closeVolumeControl": "إغلاق التحكم في الصوت",
+    "verse": "آية"
   }
 }

@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" será apagado do celular.",
     "playError": "Não foi possível tocar este fundo.",
     "unsupported": "Fundos musicais estão disponíveis no app Android e iOS."
+  },
+  "a11y": {
+    "openPlayer": "Abrir player de mídia",
+    "closeVolumeControl": "Fechar controle de volume",
+    "verse": "Versículo"
   }
 }

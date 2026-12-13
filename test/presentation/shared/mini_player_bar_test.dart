@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:louvorja_piano_mobile/domain/entities/hymn.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsFlag;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:louvorja_piano_mobile/core/services/now_playing.dart';
 import 'package:louvorja_piano_mobile/presentation/shared/widgets/mini_player_bar.dart';
@@ -139,5 +140,27 @@ void main() {
     await tester.pump();
 
     expect(opened, isTrue);
+  });
+
+  // PG-021 RF-07: interativos críticos do player (C2) expõem Semantics.
+  testWidgets('área de toque expõe Semantics de botão p/ leitor de tela',
+      (tester) async {
+    final notifier = NowPlayingNotifier();
+    final player = _FakePlayer();
+    notifier.start(title: 'Hino A', album: 'Album', hymnId: 1);
+    player._playing.value = true;
+
+    await tester.pumpWidget(
+      _wrap(MiniPlayerBar(notifier: notifier, player: player)),
+    );
+    await tester.pump();
+
+    final node = tester.getSemantics(find.byKey(const Key('miniplayer-tap-area')));
+    expect(
+      node.getSemanticsData().label,
+      contains('openPlayer'),
+      reason: 'tap-area deve ter label a11y.openPlayer (leitor de tela)',
+    );
+    expect(node.getSemanticsData().hasFlag(SemanticsFlag.isButton), isTrue);
   });
 }

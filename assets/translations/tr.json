@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" telefondan silinecek.",
     "playError": "Bu parça çalınamadı.",
     "unsupported": "Fon müzikleri Android ve iOS uygulamasında kullanılabilir."
+  },
+  "a11y": {
+    "openPlayer": "Medya oynatıcıyı aç",
+    "closeVolumeControl": "Ses kontrolünü kapat",
+    "verse": "Ayet"
   }
 }

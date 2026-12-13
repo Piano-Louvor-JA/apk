@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" se borrará del teléfono.",
     "playError": "No se pudo reproducir este fondo.",
     "unsupported": "Los fondos musicales están disponibles en la app de Android e iOS."
+  },
+  "a11y": {
+    "openPlayer": "Abrir reproductor multimedia",
+    "closeVolumeControl": "Cerrar control de volumen",
+    "verse": "Versículo"
   }
 }
