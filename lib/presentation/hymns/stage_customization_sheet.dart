@@ -374,11 +374,14 @@ class _StageCustomizationSheetState extends State<StageCustomizationSheet> {
               'Tamanho da fonte: ${_s.fontSize.round()} px',
               style: theme.textTheme.labelLarge,
             ),
-            Slider(
-              min: 60,
-              max: 160,
-              value: _s.fontSize.clamp(60, 160),
-              onChanged: (v) => setState(() => _s = _s.copyWith(fontSize: v)),
+            Semantics(
+              label: 'Tamanho da fonte',
+              child: Slider(
+                min: 60,
+                max: 160,
+                value: _s.fontSize.clamp(60, 160),
+                onChanged: (v) => setState(() => _s = _s.copyWith(fontSize: v)),
+              ),
             ),
 
             Text('Espessura', style: theme.textTheme.labelLarge),
@@ -432,12 +435,15 @@ class _StageCustomizationSheetState extends State<StageCustomizationSheet> {
                 'Tamanho da fonte: ${_s.bibleFontSize.round()} px',
                 style: theme.textTheme.labelLarge,
               ),
-              Slider(
-                min: 50,
-                max: 140,
-                value: _s.bibleFontSize.clamp(50, 140),
-                onChanged: (v) =>
-                    setState(() => _s = _s.copyWith(bibleFontSize: v)),
+              Semantics(
+                label: 'Tamanho da fonte (Bíblia)',
+                child: Slider(
+                  min: 50,
+                  max: 140,
+                  value: _s.bibleFontSize.clamp(50, 140),
+                  onChanged: (v) =>
+                      setState(() => _s = _s.copyWith(bibleFontSize: v)),
+                ),
               ),
 
               Text('Espessura (Bíblia)', style: theme.textTheme.labelLarge),
@@ -502,20 +508,26 @@ class _StageCustomizationSheetState extends State<StageCustomizationSheet> {
             ),
             if (_s.textShadow) ...[
               Text('Intensidade da sombra', style: theme.textTheme.labelLarge),
-              Slider(
-                min: 0.2,
-                max: 1,
-                value: _s.shadowIntensity,
-                onChanged: (v) =>
-                    setState(() => _s = _s.copyWith(shadowIntensity: v)),
+              Semantics(
+                label: 'Intensidade da sombra',
+                child: Slider(
+                  min: 0.2,
+                  max: 1,
+                  value: _s.shadowIntensity,
+                  onChanged: (v) =>
+                      setState(() => _s = _s.copyWith(shadowIntensity: v)),
+                ),
               ),
               Text('Espalhamento da sombra', style: theme.textTheme.labelLarge),
-              Slider(
-                min: 0.5,
-                max: 5,
-                value: _s.shadowBlur,
-                onChanged: (v) =>
-                    setState(() => _s = _s.copyWith(shadowBlur: v)),
+              Semantics(
+                label: 'Espalhamento da sombra',
+                child: Slider(
+                  min: 0.5,
+                  max: 5,
+                  value: _s.shadowBlur,
+                  onChanged: (v) =>
+                      setState(() => _s = _s.copyWith(shadowBlur: v)),
+                ),
               ),
             ],
             SwitchListTile(
@@ -526,12 +538,15 @@ class _StageCustomizationSheetState extends State<StageCustomizationSheet> {
             ),
             if (_s.textBox) ...[
               Text('Opacidade da caixinha', style: theme.textTheme.labelLarge),
-              Slider(
-                min: 0.1,
-                max: 0.9,
-                value: _s.boxOpacity,
-                onChanged: (v) =>
-                    setState(() => _s = _s.copyWith(boxOpacity: v)),
+              Semantics(
+                label: 'Opacidade da caixinha',
+                child: Slider(
+                  min: 0.1,
+                  max: 0.9,
+                  value: _s.boxOpacity,
+                  onChanged: (v) =>
+                      setState(() => _s = _s.copyWith(boxOpacity: v)),
+                ),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

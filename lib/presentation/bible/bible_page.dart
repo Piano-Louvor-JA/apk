@@ -714,40 +714,47 @@ class _BookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        decoration: BoxDecoration(
-          color: _bgColor,
-          border: isSelected
-              ? Border.all(color: const Color(0xFFEAB308))
-              : Border.all(color: Colors.transparent),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(8),
-            bottomRight: Radius.circular(8),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      tooltip: book.name,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          decoration: BoxDecoration(
+            color: _bgColor,
+            border: isSelected
+                ? Border.all(color: const Color(0xFFEAB308))
+                : Border.all(color: Colors.transparent),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(8),
+              bottomRight: Radius.circular(8),
+            ),
           ),
-        ),
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              book.abbreviation,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: _toneColor,
-              ),
+          alignment: Alignment.center,
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  book.abbreviation,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: _toneColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  book.name,
+                  style: TextStyle(fontSize: 8, color: _toneColor),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              book.name,
-              style: TextStyle(fontSize: 8, color: _toneColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -787,8 +794,11 @@ class _ChapterGridSection extends StatelessWidget {
           final chapter = index + 1;
           final isSelected = chapter == state.selectedChapter;
           final isLight = theme.brightness == Brightness.light;
-          return GestureDetector(
-            onTap: () => onChapterSelected(chapter),
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            child: GestureDetector(
+              onTap: () => onChapterSelected(chapter),
             child: Container(
               decoration: BoxDecoration(
                 color: isSelected
@@ -819,7 +829,8 @@ class _ChapterGridSection extends StatelessWidget {
                 ),
               ),
             ),
-          );
+          ),
+        );
         },
       ),
     );
@@ -1234,7 +1245,10 @@ class _VerseListState extends State<_VerseList> {
                     final verseText = entries[index].value;
                     final isSelected = state.selectedVerses.contains(verseNum);
 
-                    return GestureDetector(
+                    return Semantics(
+                      button: true,
+                      selected: isSelected,
+                      child: GestureDetector(
                       key: _verseKey(verseNum),
                       onTap: () {
                         _selectionFromTap = true;
@@ -1302,6 +1316,7 @@ class _VerseListState extends State<_VerseList> {
                             ],
                           ),
                         ),
+                      ),
                       ),
                     );
                   },

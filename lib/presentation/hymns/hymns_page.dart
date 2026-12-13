@@ -728,8 +728,11 @@ class _AlbumCard extends StatelessWidget {
           bottomRight: Radius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push('/hymns/${album.id}'),
+        child: Semantics(
+          button: true,
+          tooltip: album.name ?? 'Sem título',
+          child: InkWell(
+            onTap: () => context.push('/hymns/${album.id}'),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -822,6 +825,7 @@ class _AlbumCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
