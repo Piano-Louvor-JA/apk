@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "„{name}” zostanie usunięty z telefonu.",
     "playError": "Nie udało się odtworzyć tego podkładu.",
     "unsupported": "Podkłady muzyczne są dostępne w aplikacji na Androida i iOS."
+  },
+  "a11y": {
+    "openPlayer": "Otwórz odtwarzacz multimedialny",
+    "closeVolumeControl": "Zamknij kontrolę głośności",
+    "verse": "Werset"
   }
 }

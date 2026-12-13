@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" verrà eliminato dal telefono.",
     "playError": "Impossibile riprodurre questo sottofondo.",
     "unsupported": "I sottofondi musicali sono disponibili nell'app Android e iOS."
+  },
+  "a11y": {
+    "openPlayer": "Apri il lettore multimediale",
+    "closeVolumeControl": "Chiudi il controllo del volume",
+    "verse": "Versetto"
   }
 }

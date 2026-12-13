@@ -1008,5 +1008,10 @@
     "deleteUserMessage": "\"{name}\" wordt van je telefoon verwijderd.",
     "playError": "Kan dit nummer niet afspelen.",
     "unsupported": "Achtergrondmuziek is beschikbaar in de Android- en iOS-app."
+  },
+  "a11y": {
+    "openPlayer": "Mediaspeler openen",
+    "closeVolumeControl": "Volumebediening sluiten",
+    "verse": "Vers"
   }
 }
