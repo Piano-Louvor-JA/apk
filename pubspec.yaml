@@ -8,7 +8,7 @@ environment:
   flutter: ">=3.32.0"
 
 dependencies:
-  html: ^0.15.7
+  html: ^0.15.8
   xml: any
   flutter:
     sdk: flutter
@@ -21,11 +21,11 @@ dependencies:
   crypto: ^3.0.8
 
   # Routing
-  go_router: ^18.2.0
+  go_router: ^18.2.1
 
   # Fonts
   # 9.0.0 troca TextTheme do Flutter por material_ui e não compila com ThemeData.
-  google_fonts: ^8.2.1
+  google_fonts: ^9.0.0
 
   # Internationalization
   easy_localization: ^3.0.7
@@ -36,13 +36,13 @@ dependencies:
   shared_preferences: ^2.5.6
 
   # State provider for application settings
-  provider: ^6.1.2
+  provider: ^6.1.6
 
   # Connectivity checking
   connectivity_plus: ^7.3.2
 
   # Icons (mesma lib do Electron/web, v3.44.0 ≈ v3.45.0)
-  tabler_icons_plus: ^3.52.0
+  tabler_icons_plus: ^3.59.0
 
   # SVG rendering (logos e brand assets)
   flutter_markdown: ^0.7.6
@@ -69,7 +69,7 @@ dependencies:
 
   # Seleção de mídia local para itens da liturgia (mobile/web).
   # 13.x é federado: FilePicker.pickFile/pickFiles, sem FilePicker.platform.
-  file_picker: 13.4.0
+  file_picker: 13.6.3
 
   # Abrir URLs externas (site, video online) da liturgia
   url_launcher: ^6.3.3
@@ -83,19 +83,19 @@ dependencies:
   flutter_colorpicker: ^1.1.0
   image: ^4.13.1
   # 4.6.0 deixa de lançar erro em dado danificado: .slja corrompido seria importado pela metade.
-  archive: '>=4.5.2 <4.6.0'
+  archive: ^4.7.1
   flutter_foreground_task: ^11.0.3
   multicast_dns: ^0.3.3+1
   # iOS: Bonjour nativo p/ achar receivers (_palco._tcp) sem o entitlement
   # de multicast; Android segue no multicast_dns.
   bonsoir: ^7.1.6
-  mobile_scanner: ^7.5.0
-  flutter_webrtc: ^1.7.0
+  mobile_scanner: ^7.5.1
+  flutter_webrtc: ^1.8.0
   qr_flutter: ^4.1.0
   flutter_secure_storage: ^11.2.0
   file_selector: ^1.1.0
   # 10.x exige Android API 26 (o app usa 24), remove CocoaPods e liga logs/métricas sempre.
-  sentry_flutter: ^9.30.0
+  sentry_flutter: ^10.8.0
   webview_flutter: ^4.14.1
   # Android: autoplay do embed do YouTube sem exigir toque (Liturgia local).
   webview_flutter_android: ^4.14.1
@@ -118,11 +118,11 @@ dev_dependencies:
 
   # Code generation
   build_runner: ^2.16.1
-  freezed: ^4.0.1
+  freezed: ^4.0.3
   json_serializable: ^6.15.2
 
   # Testing
-  bloc_test: ^10.0.0
+  bloc_test: ^10.0.2
   mocktail: ^1.0.4
   shared_preferences_platform_interface: ^2.4.2
 
