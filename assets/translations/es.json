@@ -450,7 +450,12 @@
     "dlnaSection": "TVs DLNA (himnos/slides)",
     "palcoSection": "Palco LouvorJA (receiver webOS)",
     "palcoManual": "Conectar Palco manual",
-    "palcoManualHint": "IP de la TV donde el receiver ya está abierto"
+    "palcoManualHint": "IP de la TV donde el receiver ya está abierto",
+    "a11yFontSize": "Tamaño de fuente",
+    "a11yBibleFontSize": "Tamaño de fuente de la Biblia",
+    "a11yShadowIntensity": "Intensidad de la sombra",
+    "a11yShadowSpread": "Difuminado de la sombra",
+    "a11yBoxOpacity": "Opacidad del recuadro"
   },
   "sync": {
     "sectionTitle": "Sincronización",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "\"{name}\" se borrará del teléfono.",
     "playError": "No se pudo reproducir este fondo.",
     "unsupported": "Los fondos musicales están disponibles en la app de Android e iOS."
+  },
+  "a11y": {
+    "openPlayer": "Abrir reproductor multimedia",
+    "closeVolumeControl": "Cerrar control de volumen",
+    "verse": "Versículo",
+    "untitledAlbum": "Sin título"
   }
 }

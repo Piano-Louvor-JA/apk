@@ -450,7 +450,12 @@
     "dlnaSection": "DLNA TV'ler (ilahiler/slaytlar)",
     "palcoSection": "Palco LouvorJA (webOS alıcı)",
     "palcoManual": "Palco'ya manuel bağlan",
-    "palcoManualHint": "Alıcının açık olduğu TV'nin IP'si"
+    "palcoManualHint": "Alıcının açık olduğu TV'nin IP'si",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "Senkronizasyon",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "\"{name}\" telefondan silinecek.",
     "playError": "Bu parça çalınamadı.",
     "unsupported": "Fon müzikleri Android ve iOS uygulamasında kullanılabilir."
+  },
+  "a11y": {
+    "openPlayer": "Medya oynatıcıyı aç",
+    "closeVolumeControl": "Ses kontrolünü kapat",
+    "verse": "Ayet",
+    "untitledAlbum": "Başlıksız"
   }
 }

@@ -51,25 +51,32 @@ class MainNavigation extends StatelessWidget {
           : theme.colorScheme.onSurfaceVariant;
 
       return Expanded(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _onTap(i),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(tab.icon, size: 24, color: color),
-                const SizedBox(height: 4),
-                Text(
-                  tab.label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                    color: color,
+        // PG-021 RF-07: aba de navegação como botão selecionável (C1).
+        child: Semantics(
+          button: true,
+          selected: isSelected,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _onTap(i),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(tab.icon, size: 24, color: color),
+                  const SizedBox(height: 4),
+                  Text(
+                    tab.label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                      color: color,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -174,22 +181,27 @@ class _ScreensButton extends StatelessWidget {
       final color = live
           ? theme.colorScheme.primary
           : theme.colorScheme.onSurfaceVariant;
-      return GestureDetector(
-        key: const Key('nav-screens'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(TablerIcons.cast, size: 24, color: color),
-              const SizedBox(height: 4),
-              Text(
-                'nav.screens'.tr(),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: color),
-              ),
-            ],
+      // PG-021 RF-07: botão "telas" do palco com estado ao vivo (C1/C3).
+      return Semantics(
+        button: true,
+        selected: live,
+        child: GestureDetector(
+          key: const Key('nav-screens'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(TablerIcons.cast, size: 24, color: color),
+                const SizedBox(height: 4),
+                Text(
+                  'nav.screens'.tr(),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11, color: color),
+                ),
+              ],
+            ),
           ),
         ),
       );

@@ -450,7 +450,12 @@
     "dlnaSection": "DLNA TV (찬송가/슬라이드)",
     "palcoSection": "Palco LouvorJA (webOS 수신기)",
     "palcoManual": "Palco 수동 연결",
-    "palcoManualHint": "수신기가 이미 열린 TV의 IP"
+    "palcoManualHint": "수신기가 이미 열린 TV의 IP",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "동기화",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "\"{name}\"이(가) 휴대폰에서 삭제됩니다.",
     "playError": "이 트랙을 재생할 수 없습니다.",
     "unsupported": "배경 음악은 Android 및 iOS 앱에서 사용할 수 있습니다."
+  },
+  "a11y": {
+    "openPlayer": "미디어 플레이어 열기",
+    "closeVolumeControl": "볼륨 컨트롤 닫기",
+    "verse": "절",
+    "untitledAlbum": "제목 없음"
   }
 }

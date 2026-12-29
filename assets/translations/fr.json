@@ -450,7 +450,12 @@
     "dlnaSection": "TVs DLNA (cantiques/diapos)",
     "palcoSection": "Palco LouvorJA (receiver webOS)",
     "palcoManual": "Connecter Palco manuellement",
-    "palcoManualHint": "IP de la TV où le receiver est déjà ouvert"
+    "palcoManualHint": "IP de la TV où le receiver est déjà ouvert",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "Synchronisation",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "« {name} » sera supprimé du téléphone.",
     "playError": "Impossible de lire ce fond.",
     "unsupported": "Les fonds musicaux sont disponibles dans l'app Android et iOS."
+  },
+  "a11y": {
+    "openPlayer": "Ouvrir le lecteur multimédia",
+    "closeVolumeControl": "Fermer le contrôle du volume",
+    "verse": "Verset",
+    "untitledAlbum": "Sans titre"
   }
 }

@@ -397,49 +397,56 @@ class _CollapsibleSection extends StatelessWidget {
     return Column(
       children: [
         // Header clicavel
-        InkWell(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s4,
-              vertical: AppSpacing.s2,
-            ),
-            decoration: BoxDecoration(
-              color: isExpanded
-                  ? theme.colorScheme.surfaceContainer
-                  : theme.colorScheme.surface,
-              border: Border(
-                bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+        // PG-021 RF-07: header expansível de livro com estado p/ leitor de tela (C5).
+        Semantics(
+          button: true,
+          expanded: isExpanded,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s4,
+                vertical: AppSpacing.s2,
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: AppSpacing.s2),
-                Text(
-                  title.toUpperCase(),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: theme.colorScheme.primary,
-                  ),
+              decoration: BoxDecoration(
+                color: isExpanded
+                    ? theme.colorScheme.surfaceContainer
+                    : theme.colorScheme.surface,
+                border: Border(
+                  bottom: BorderSide(color: theme.colorScheme.outlineVariant),
                 ),
-                if (subtitle != null) ...[
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, size: 18, color: theme.colorScheme.primary),
                   const SizedBox(width: AppSpacing.s2),
                   Text(
-                    subtitle!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    title.toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
+                  if (subtitle != null) ...[
+                    const SizedBox(width: AppSpacing.s2),
+                    Text(
+                      subtitle!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  Icon(
+                    isExpanded
+                        ? TablerIcons.chevronUp
+                        : TablerIcons.chevronDown,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ],
-                const Spacer(),
-                Icon(
-                  isExpanded ? TablerIcons.chevronUp : TablerIcons.chevronDown,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -662,31 +669,36 @@ class _TabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = theme.brightness == Brightness.light;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: active
-              ? theme.colorScheme.primary
-              : isLight
-              ? theme.colorScheme.surfaceContainerHigh
-              : null,
-          border: active
-              ? null
-              : Border.all(color: theme.colorScheme.outlineVariant),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(6),
-            bottomRight: Radius.circular(6),
-          ),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontWeight: FontWeight.w600,
+    // PG-021 RF-07: chip de testamento como botão selecionável (C5).
+    return Semantics(
+      button: true,
+      selected: active,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
             color: active
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurface,
+                ? theme.colorScheme.primary
+                : isLight
+                ? theme.colorScheme.surfaceContainerHigh
+                : null,
+            border: active
+                ? null
+                : Border.all(color: theme.colorScheme.outlineVariant),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(6),
+              bottomRight: Radius.circular(6),
+            ),
+          ),
+          child: Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: active
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface,
+            ),
           ),
         ),
       ),
@@ -714,40 +726,47 @@ class _BookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        decoration: BoxDecoration(
-          color: _bgColor,
-          border: isSelected
-              ? Border.all(color: const Color(0xFFEAB308))
-              : Border.all(color: Colors.transparent),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(8),
-            bottomRight: Radius.circular(8),
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: book.name,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          decoration: BoxDecoration(
+            color: _bgColor,
+            border: isSelected
+                ? Border.all(color: const Color(0xFFEAB308))
+                : Border.all(color: Colors.transparent),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(8),
+              bottomRight: Radius.circular(8),
+            ),
           ),
-        ),
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              book.abbreviation,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: _toneColor,
-              ),
+          alignment: Alignment.center,
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  book.abbreviation,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: _toneColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  book.name,
+                  style: TextStyle(fontSize: 8, color: _toneColor),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              book.name,
-              style: TextStyle(fontSize: 8, color: _toneColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -787,35 +806,43 @@ class _ChapterGridSection extends StatelessWidget {
           final chapter = index + 1;
           final isSelected = chapter == state.selectedChapter;
           final isLight = theme.brightness == Brightness.light;
-          return GestureDetector(
-            onTap: () => onChapterSelected(chapter),
-            child: Container(
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? theme.colorScheme.tertiaryContainer
-                    : isLight
-                    ? theme.colorScheme.surfaceContainerHigh
-                    : theme.colorScheme.surfaceContainerHighest,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
-                ),
-                border: isSelected
-                    ? Border.all(color: theme.colorScheme.tertiary, width: 1.5)
-                    : Border.all(
-                        color: isLight
-                            ? theme.colorScheme.outline
-                            : theme.colorScheme.outlineVariant,
-                      ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '$chapter',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          // PG-021 RF-07: capítulo como botão selecionável (C5).
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            child: GestureDetector(
+              onTap: () => onChapterSelected(chapter),
+              child: Container(
+                decoration: BoxDecoration(
                   color: isSelected
-                      ? theme.colorScheme.onTertiaryContainer
-                      : theme.colorScheme.onSurface,
+                      ? theme.colorScheme.tertiaryContainer
+                      : isLight
+                      ? theme.colorScheme.surfaceContainerHigh
+                      : theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(8),
+                    bottomRight: Radius.circular(8),
+                  ),
+                  border: isSelected
+                      ? Border.all(
+                          color: theme.colorScheme.tertiary,
+                          width: 1.5,
+                        )
+                      : Border.all(
+                          color: isLight
+                              ? theme.colorScheme.outline
+                              : theme.colorScheme.outlineVariant,
+                        ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '$chapter',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected
+                        ? theme.colorScheme.onTertiaryContainer
+                        : theme.colorScheme.onSurface,
+                  ),
                 ),
               ),
             ),
@@ -847,6 +874,7 @@ class _VerseListState extends State<_VerseList> {
   Timer? _debounce;
 
   bool _listeningQuickSearch = false;
+  ValueNotifier<String?>? _quickSearchNotifier;
 
   /// Rolagem até o versículo escolhido (busca, chevrons): ele vai pro topo.
   final _verseScroll = ScrollController();
@@ -929,6 +957,7 @@ class _VerseListState extends State<_VerseList> {
     // primeiro build, então isso não pode viver no initState.
     final notifier = QuickSearchNotifier.of(context);
     if (notifier != null && !_listeningQuickSearch) {
+      _quickSearchNotifier = notifier;
       notifier.addListener(_onQuickSearch);
       _listeningQuickSearch = true;
       // Busca disparada enquanto este painel ainda não estava montado
@@ -950,7 +979,7 @@ class _VerseListState extends State<_VerseList> {
 
   @override
   void dispose() {
-    QuickSearchNotifier.of(context)?.removeListener(_onQuickSearch);
+    _quickSearchNotifier?.removeListener(_onQuickSearch);
     _debounce?.cancel();
     _searchController.dispose();
     _verseScroll.dispose();
@@ -1212,103 +1241,119 @@ class _VerseListState extends State<_VerseList> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Positioned.fill(child: entries.isEmpty
-              ? Center(
-                  child: Text(
-                    'bible.emptyChapter'.tr(),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                )
-              : ListView.builder(
-                  controller: _verseScroll,
-                  // Fim com espaço: a setinha de projetar não cobre o verso.
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.s4,
-                    AppSpacing.s2,
-                    AppSpacing.s4,
-                    72,
-                  ),
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) {
-                    final verseNum = entries[index].key;
-                    final verseText = entries[index].value;
-                    final isSelected = state.selectedVerses.contains(verseNum);
+              Positioned.fill(
+                child: entries.isEmpty
+                    ? Center(
+                        child: Text(
+                          'bible.emptyChapter'.tr(),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: _verseScroll,
+                        // Fim com espaço: a setinha de projetar não cobre o verso.
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.s4,
+                          AppSpacing.s2,
+                          AppSpacing.s4,
+                          72,
+                        ),
+                        itemCount: entries.length,
+                        itemBuilder: (context, index) {
+                          final verseNum = entries[index].key;
+                          final verseText = entries[index].value;
+                          final isSelected = state.selectedVerses.contains(
+                            verseNum,
+                          );
 
-                    return GestureDetector(
-                      key: _verseKey(verseNum),
-                      onTap: () {
-                        _selectionFromTap = true;
-                        context.read<BibleBloc>().add(
-                          BibleSelectVerse(verseNum),
-                        );
-                        _projectSelectedVerses(state, verseNum);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.s2,
-                          horizontal: AppSpacing.s3,
-                        ),
-                        margin: const EdgeInsets.only(bottom: 2),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? theme.colorScheme.primary.withValues(
-                                  alpha: 0.12,
-                                )
-                              : Colors.transparent,
-                          border: Border(
-                            left: BorderSide(
-                              width: 4,
-                              color: isSelected
-                                  ? theme.colorScheme.primary
-                                  : Colors.transparent,
+                          // PG-021 RF-07: versículo selecionável p/ leitor de tela (C5).
+                          return Semantics(
+                            button: true,
+                            selected: isSelected,
+                            child: GestureDetector(
+                              key: _verseKey(verseNum),
+                              onTap: () {
+                                _selectionFromTap = true;
+                                context.read<BibleBloc>().add(
+                                  BibleSelectVerse(verseNum),
+                                );
+                                _projectSelectedVerses(state, verseNum);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s2,
+                                  horizontal: AppSpacing.s3,
+                                ),
+                                margin: const EdgeInsets.only(bottom: 2),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? theme.colorScheme.primary.withValues(
+                                          alpha: 0.12,
+                                        )
+                                      : Colors.transparent,
+                                  border: Border(
+                                    left: BorderSide(
+                                      width: 4,
+                                      color: isSelected
+                                          ? theme.colorScheme.primary
+                                          : Colors.transparent,
+                                    ),
+                                  ),
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    bottomRight: Radius.circular(4),
+                                  ),
+                                ),
+                                child: Opacity(
+                                  opacity: isSelected ? 1.0 : 0.65,
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        width: 28,
+                                        child: Text(
+                                          '$verseNum',
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    theme.colorScheme.primary,
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.s2),
+                                      Expanded(
+                                        child: Text(
+                                          verseText,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                height: 1.7,
+                                                fontSize: isSelected ? 16 : 15,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.w500
+                                                    : null,
+                                                color: isSelected
+                                                    ? theme
+                                                          .colorScheme
+                                                          .onSurface
+                                                    : null,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(4),
-                            bottomRight: Radius.circular(4),
-                          ),
-                        ),
-                        child: Opacity(
-                          opacity: isSelected ? 1.0 : 0.65,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(
-                                width: 28,
-                                child: Text(
-                                  '$verseNum',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.s2),
-                              Expanded(
-                                child: Text(
-                                  verseText,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    height: 1.7,
-                                    fontSize: isSelected ? 16 : 15,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w500
-                                        : null,
-                                    color: isSelected
-                                        ? theme.colorScheme.onSurface
-                                        : null,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                )),
+              ),
               ValueListenableBuilder<bool>(
                 valueListenable: projecting,
-                builder: (context, on, _) => on || state.selectedVerses.isNotEmpty
+                builder: (context, on, _) =>
+                    on || state.selectedVerses.isNotEmpty
                     ? Positioned(
                         right: AppSpacing.s4,
                         bottom: AppSpacing.s4,

@@ -450,7 +450,12 @@
     "dlnaSection": "DLNA 电视（赞美诗/幻灯片）",
     "palcoSection": "Palco LouvorJA（webOS 接收器）",
     "palcoManual": "手动连接 Palco",
-    "palcoManualHint": "已打开接收器的电视 IP"
+    "palcoManualHint": "已打开接收器的电视 IP",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "同步",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "“{name}”将从手机中删除。",
     "playError": "无法播放此曲目。",
     "unsupported": "背景音乐可在 Android 和 iOS 应用中使用。"
+  },
+  "a11y": {
+    "openPlayer": "打开媒体播放器",
+    "closeVolumeControl": "关闭音量控制",
+    "verse": "节",
+    "untitledAlbum": "无标题"
   }
 }

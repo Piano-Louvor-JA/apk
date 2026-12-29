@@ -728,98 +728,102 @@ class _AlbumCard extends StatelessWidget {
           bottomRight: Radius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push('/hymns/${album.id}'),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
+        child: Semantics(
+          button: true,
+          tooltip: album.name ?? 'a11y.untitledAlbum'.tr(),
+          child: InkWell(
+            onTap: () => context.push('/hymns/${album.id}'),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
+                    ),
+                    child: assetName != null
+                        // coverage:ignore-line
+                        ? Image.asset(
+                            // coverage:ignore-line
+                            'assets/images/library/$assetName',
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.cover,
+                            // coverage:ignore-line
+                            errorBuilder: (_, error, stackTrace) {
+                              // apk#117: diagnostico de cover local tambem vai
+                              // ao logcat; placeholder preserva navegacao.
+                              debugPrint(
+                                '[AlbumCover] falha ao carregar asset '
+                                '"$assetName": $error\n$stackTrace',
+                              );
+                              return _CoverPlaceholder(
+                                theme: theme,
+                                album: album,
+                              );
+                            },
+                          )
+                        : fullCoverUrl != null
+                        // coverage:ignore-start
+                        // CachedNetworkImage faz HTTP real.
+                        // BMP da API nao decodifica no Flutter Web;
+                        // erro cai no placeholder com cor do album.
+                        ? CachedNetworkImage(
+                            imageUrl: fullCoverUrl,
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) =>
+                                _CoverPlaceholder(theme: theme, album: album),
+                            errorWidget: (_, url, error) {
+                              // apk#117: deixa diagnostico no logcat sem
+                              // transformar uma falha de cover em crash.
+                              debugPrint(
+                                '[AlbumCover] falha ao carregar '
+                                '"$url": $error',
+                              );
+                              return _CoverPlaceholder(
+                                theme: theme,
+                                album: album,
+                              );
+                            },
+                          )
+                        // coverage:ignore-end
+                        : _CoverPlaceholder(theme: theme, album: album),
                   ),
-                  child: assetName != null
-                      // coverage:ignore-line
-                      ? Image.asset(
-                          // coverage:ignore-line
-                          'assets/images/library/$assetName',
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
-                          // coverage:ignore-line
-                          errorBuilder: (_, error, stackTrace) {
-                            // apk#117: diagnostico de cover local tambem vai
-                            // ao logcat; placeholder preserva navegacao.
-                            debugPrint(
-                              '[AlbumCover] falha ao carregar asset '
-                              '"$assetName": $error\n$stackTrace',
-                            );
-                            return _CoverPlaceholder(
-                              theme: theme,
-                              album: album,
-                            );
-                          },
-                        )
-                      : fullCoverUrl != null
-                      // coverage:ignore-start
-                      // CachedNetworkImage faz HTTP real.
-                      // BMP da API nao decodifica no Flutter Web;
-                      // erro cai no placeholder com cor do album.
-                      ? CachedNetworkImage(
-                          imageUrl: fullCoverUrl,
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
-                          placeholder: (_, __) =>
-                              _CoverPlaceholder(theme: theme, album: album),
-                          errorWidget: (_, url, error) {
-                            // apk#117: deixa diagnostico no logcat sem
-                            // transformar uma falha de cover em crash.
-                            debugPrint(
-                              '[AlbumCover] falha ao carregar '
-                              '"$url": $error',
-                            );
-                            return _CoverPlaceholder(
-                              theme: theme,
-                              album: album,
-                            );
-                          },
-                        )
-                      // coverage:ignore-end
-                      : _CoverPlaceholder(theme: theme, album: album),
-                ),
-                const SizedBox(width: AppSpacing.s3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        album.name ?? 'Sem título',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (album.subtitle != null) ...[
-                        const SizedBox(height: 2),
+                  const SizedBox(width: AppSpacing.s3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          album.subtitle!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                          album.name ?? 'Sem título',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
+                        if (album.subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            album.subtitle!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                Icon(
-                  TablerIcons.chevronRight,
-                  size: 20,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ],
+                  Icon(
+                    TablerIcons.chevronRight,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1102,21 +1106,18 @@ class _CatalogInviteBackdrop extends StatelessWidget {
                               album.name ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style:
-                                  Theme.of(context).textTheme.bodyMedium,
+                              style: Theme.of(context).textTheme.bodyMedium,
                             ),
                             if (album.subtitle != null)
                               Text(
                                 album.subtitle!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                     ),
                               ),
                           ],
@@ -1145,8 +1146,9 @@ class _PreviewCover extends StatelessWidget {
     final hasCover = coverUrl != null && coverUrl.isNotEmpty;
     final isAsset = hasCover && coverUrl.startsWith('asset:');
     final assetName = isAsset ? coverUrl.substring('asset:'.length) : null;
-    final fullCoverUrl =
-        hasCover && !isAsset ? DownloadUrlBuilder.build(coverUrl) : null;
+    final fullCoverUrl = hasCover && !isAsset
+        ? DownloadUrlBuilder.build(coverUrl)
+        : null;
     final size = 56.0;
 
     final placeholder = Container(
@@ -1155,8 +1157,9 @@ class _PreviewCover extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: _CatalogInviteBackdrop._mockGradients[
-              album.id % _CatalogInviteBackdrop._mockGradients.length],
+          colors:
+              _CatalogInviteBackdrop._mockGradients[album.id %
+                  _CatalogInviteBackdrop._mockGradients.length],
         ),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(8),
@@ -1218,10 +1221,7 @@ class _CatalogInviteMockup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.s2),
-          child: Text(
-            'Hinários',
-            style: theme.textTheme.titleMedium,
-          ),
+          child: Text('Hinários', style: theme.textTheme.titleMedium),
         ),
         for (var n = 0; n < 12; n++)
           Padding(
@@ -1256,8 +1256,9 @@ class _CatalogInviteMockup extends StatelessWidget {
                         height: 10,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.3),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.3,
+                          ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -1266,8 +1267,9 @@ class _CatalogInviteMockup extends StatelessWidget {
                         height: 8,
                         width: 150,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.2),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.2,
+                          ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
