@@ -426,9 +426,14 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
       builder: (_) => Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _closeVolume,
+            child: Semantics(
+              // PG-021 RF-07: área de fechar o popup de volume (C2).
+              label: 'a11y.closeVolumeControl'.tr(),
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _closeVolume,
+              ),
             ),
           ),
           Positioned(
@@ -520,57 +525,62 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
                 padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
                 child: _preview(theme),
               ),
-            InkWell(
-              key: const Key('miniplayer-tap-area'),
-              onTap: widget.onOpenPlayer,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          track.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (track.album.isNotEmpty)
+            // PG-021 RF-07: botão explícito p/ leitor de tela (C2 player).
+            Semantics(
+              button: true,
+              label: 'a11y.openPlayer'.tr(),
+              child: InkWell(
+                key: const Key('miniplayer-tap-area'),
+                onTap: widget.onOpenPlayer,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            track.album,
+                            track.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  if ((_slides?.slides.isNotEmpty ?? false))
-                    IconButton(
-                      key: const Key('miniplayer-preview-toggle'),
-                      icon: Icon(
-                        _previewOpen
-                            ? TablerIcons.chevronDown
-                            : TablerIcons.chevronUp,
+                          if (track.album.isNotEmpty)
+                            Text(
+                              track.album,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
-                      tooltip: _previewOpen
-                          ? 'Esconder prévia'
-                          : 'Mostrar prévia',
-                      onPressed: () =>
-                          setState(() => _previewOpen = !_previewOpen),
                     ),
-                  IconButton(
-                    key: const Key('miniplayer-expand'),
-                    icon: const Icon(TablerIcons.maximize),
-                    tooltip: 'Tela cheia',
-                    onPressed: widget.onOpenPlayer,
-                  ),
-                ],
+                    if ((_slides?.slides.isNotEmpty ?? false))
+                      IconButton(
+                        key: const Key('miniplayer-preview-toggle'),
+                        icon: Icon(
+                          _previewOpen
+                              ? TablerIcons.chevronDown
+                              : TablerIcons.chevronUp,
+                        ),
+                        tooltip: _previewOpen
+                            ? 'Esconder prévia'
+                            : 'Mostrar prévia',
+                        onPressed: () =>
+                            setState(() => _previewOpen = !_previewOpen),
+                      ),
+                    IconButton(
+                      key: const Key('miniplayer-expand'),
+                      icon: const Icon(TablerIcons.maximize),
+                      tooltip: 'Tela cheia',
+                      onPressed: widget.onOpenPlayer,
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(

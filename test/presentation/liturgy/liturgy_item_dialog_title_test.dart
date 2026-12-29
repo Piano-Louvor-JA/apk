@@ -25,35 +25,47 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1080, 1920));
     await tester.pumpWidget(
       MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaleFactor: 0.5),
-            child: child!,
-          ),
-          home: Scaffold(
-            body: Builder(
-              builder: (ctx) => Center(
-                child: ElevatedButton(
-                  onPressed: () => showLiturgyItemDialog(
-                    ctx,
-                    existing: existing,
-                    onSubmit: onSubmit,
-                  ),
-                  child: const Text('abrir'),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: 0.5),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => Center(
+              child: ElevatedButton(
+                onPressed: () => showLiturgyItemDialog(
+                  ctx,
+                  existing: existing,
+                  onSubmit: onSubmit,
                 ),
+                child: const Text('abrir'),
               ),
             ),
           ),
+        ),
       ),
     );
     await tester.tap(find.text('abrir'));
     await tester.pump(const Duration(milliseconds: 600));
   }
 
-  testWidgets('editar permite apagar observações sem perder o item', (tester) async {
+  testWidgets('editar permite apagar observações sem perder o item', (
+    tester,
+  ) async {
     LiturgyItem? saved;
-    const existing = LiturgyItem(id: 'nota', type: LiturgyItemType.annotation, name: 'Aviso', notes: 'Lembrete anterior');
+    const existing = LiturgyItem(
+      id: 'nota',
+      type: LiturgyItemType.annotation,
+      name: 'Aviso',
+      notes: 'Lembrete anterior',
+    );
     await pumpDialog(tester, existing: existing, onSubmit: (i) => saved = i);
-    await tester.enterText(find.byWidgetPredicate((w) => w is TextField && w.controller?.text == 'Lembrete anterior'), '');
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.controller?.text == 'Lembrete anterior',
+      ),
+      '',
+    );
     tester.testTextInput.hide();
     await tester.ensureVisible(find.byType(FilledButton).last);
     await tester.pump(const Duration(milliseconds: 400));
@@ -63,12 +75,21 @@ void main() {
     expect(saved!.notes ?? '', isEmpty);
   });
 
-  testWidgets('editar preserva dados e segundos do contrato desktop', (tester) async {
+  testWidgets('editar preserva dados e segundos do contrato desktop', (
+    tester,
+  ) async {
     LiturgyItem? saved;
     const existing = LiturgyItem(
-      id: 'desktop', type: LiturgyItemType.music, name: 'Hino', musicId: 42,
-      done: true, durationMs: 183000, musicMode: 'instrumental',
-      filePaths: ['a.png', 'b.png'], startTime: '09:00', endTime: '10:00',
+      id: 'desktop',
+      type: LiturgyItemType.music,
+      name: 'Hino',
+      musicId: 42,
+      done: true,
+      durationMs: 183000,
+      musicMode: 'instrumental',
+      filePaths: ['a.png', 'b.png'],
+      startTime: '09:00',
+      endTime: '10:00',
     );
     await pumpDialog(tester, existing: existing, onSubmit: (i) => saved = i);
     await tester.ensureVisible(find.byType(FilledButton).last);
@@ -127,4 +148,30 @@ void main() {
       expect(saved!.name, 'Título do .slja');
     },
   );
+
+  testWidgets('chips de tipo do item são botões selecionáveis', (tester) async {
+    const existing = LiturgyItem(
+      id: 'musica',
+      type: LiturgyItemType.music,
+      name: 'Hino',
+      musicId: 1,
+    );
+    await pumpDialog(tester, existing: existing, onSubmit: (_) {});
+    final handle = tester.ensureSemantics();
+    try {
+      final chip = find.text('liturgy.types.music');
+      expect(chip, findsWidgets);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.button == true &&
+              w.properties.selected == true,
+        ),
+        findsWidgets,
+      );
+    } finally {
+      handle.dispose();
+    }
+  });
 }

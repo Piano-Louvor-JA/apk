@@ -450,7 +450,12 @@
     "dlnaSection": "تلفزيونات DLNA (ترانيم/شرائح)",
     "palcoSection": "Palco LouvorJA (مستقبل webOS)",
     "palcoManual": "الاتصال بـ Palco يدويًا",
-    "palcoManualHint": "عنوان IP للتلفاز الذي يعمل عليه المستقبل"
+    "palcoManualHint": "عنوان IP للتلفاز الذي يعمل عليه المستقبل",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "المزامنة",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "سيتم حذف \"{name}\" من الهاتف.",
     "playError": "تعذر تشغيل هذا المقطع.",
     "unsupported": "الخلفيات الموسيقية متاحة في تطبيق Android وiOS."
+  },
+  "a11y": {
+    "openPlayer": "فتح مشغل الوسائط",
+    "closeVolumeControl": "إغلاق التحكم في الصوت",
+    "verse": "آية",
+    "untitledAlbum": "بدون عنوان"
   }
 }
