@@ -92,6 +92,9 @@ class LocalLiturgyMediaImpl implements LocalLiturgyMedia {
   PalcoOrchestrator get _palco => PalcoOrchestrator.instance;
 
   final VideoPlayerController Function(String)? _createVideo;
+  /// O som do vídeo segue com o app minimizado, controlado pela notificação.
+  static final _background = VideoPlayerOptions(allowBackgroundPlayback: true);
+
   final HymnAudioPlayer? _audioOverride;
   final Future<LiturgyMusicPlayback> Function(LiturgyItem, String)?
   _resolveMusic;
@@ -329,8 +332,11 @@ class LocalLiturgyMediaImpl implements LocalLiturgyMedia {
       final controller = video = _createVideo != null
           ? _createVideo(source)
           : (uri?.scheme == 'https' || uri?.scheme == 'http')
-          ? VideoPlayerController.networkUrl(uri!)
-          : VideoPlayerController.file(File(source));
+          ? VideoPlayerController.networkUrl(uri!, videoPlayerOptions: _background)
+          : VideoPlayerController.file(
+              File(source),
+              videoPlayerOptions: _background,
+            );
       await controller.initialize();
       if (generation != _generation) return;
       controller.addListener(_videoChanged);

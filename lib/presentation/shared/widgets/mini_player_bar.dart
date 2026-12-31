@@ -1,5 +1,6 @@
 library;
 
+import 'package:louvorja_piano_mobile/core/services/media_state_mirror.dart';
 import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -60,10 +61,12 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
     _syncSlides();
     _posSub = widget.player.positionStream.listen(_onPosition);
     projecting.addListener(_onChanged);
+    HymnMediaSource.onStop = _stop;
   }
 
   @override
   void dispose() {
+    if (HymnMediaSource.onStop == _stop) HymnMediaSource.onStop = null;
     _closeVolume();
     _posSub?.cancel();
     projecting.removeListener(_onChanged);
