@@ -26,7 +26,6 @@ void main() {
     // Não lança mesmo com plugin ausente:
     await MediaSession.setMetadata(title: 'Hino', album: 'Coletânia');
     await MediaSession.setPlaybackState(isPlaying: true, positionMs: 1000);
-    await MediaSession.show();
     await MediaSession.hide();
     await MediaSession.release();
   });
@@ -85,7 +84,6 @@ void main() {
       durationMs: 120000,
     );
     await MediaSession.setPlaybackState(isPlaying: false, positionMs: 0);
-    await MediaSession.show();
     await MediaSession.hide();
   });
 
@@ -96,7 +94,6 @@ void main() {
 
     await MediaSession.release();
     // Pós-release, chamadas são no-op silenciosas.
-    await MediaSession.show();
     await MediaSession.setMetadata(title: 'x', album: 'y');
   });
 }

@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -87,7 +88,6 @@ class RemotePlayerBar extends StatefulWidget {
 
 class _RemotePlayerBarState extends State<RemotePlayerBar> {
   bool _minimized = false;
-  double? _dragVolume;
   OverlayEntry? _volumeEntry;
 
   static const _volumePopupMaxHeight = 380.0;
@@ -252,16 +252,12 @@ class _RemotePlayerBarState extends State<RemotePlayerBar> {
         child: Column(
           children: [
             Expanded(
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: Slider(
-                  key: const Key('remote-volume-popup'),
-                  value: _dragVolume ?? _st.volume.clamp(0, 100).toDouble(),
-                  max: 100,
-                  // Só envia ao soltar: evita flood WS no drag.
-                  onChanged: _setDragVolume,
-                  onChangeEnd: _commitVolume,
-                ),
+              child: VolumeSlider(
+                sliderKey: const Key('remote-volume-popup'),
+                axis: Axis.vertical,
+                value: _st.volume,
+                onSend: (value) =>
+                    _send(RemoteAction.setVolume, volume: value),
               ),
             ),
             IconButton(
@@ -284,18 +280,6 @@ class _RemotePlayerBarState extends State<RemotePlayerBar> {
         ),
       ),
     );
-  }
-
-  void _setDragVolume(double value) {
-    setState(() => _dragVolume = value);
-    _volumeEntry?.markNeedsBuild();
-  }
-
-  Future<void> _commitVolume(double value) async {
-    await _send(RemoteAction.setVolume, volume: value.round());
-    if (!mounted) return;
-    setState(() => _dragVolume = null);
-    _volumeEntry?.markNeedsBuild();
   }
 
   void _closeVolume() {

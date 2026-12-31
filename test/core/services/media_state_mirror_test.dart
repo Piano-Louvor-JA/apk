@@ -7,7 +7,7 @@
 // verdade (evidência A15 15:57: dispatchAction com hasPlayCb=true e
 // dumpsys state=PAUSED com áudio audível).
 //
-// O MediaStateMirror liga o singleton HymnAudioPlayer ao canal nativo
+// O HymnMediaSource liga o singleton HymnAudioPlayer ao canal nativo
 // `app.louvorja/media` (setPlaybackState/show/hide) — o MESMO padrão do
 // YouTube/Spotify: player → sessão → sistema alimenta notificação + lock
 // screen + PiP do MESMO estado.
@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:louvorja_piano_mobile/core/services/hymn_audio_player.dart';
 import 'package:louvorja_piano_mobile/core/services/media_session.dart';
+import 'package:louvorja_piano_mobile/core/services/media_notification.dart';
 import 'package:louvorja_piano_mobile/core/services/media_state_mirror.dart';
 import 'package:louvorja_piano_mobile/core/services/now_playing.dart';
 
@@ -80,9 +81,13 @@ void main() {
   const channel = MethodChannel('app.louvorja/media');
   final calls = <String, List<Object?>>{};
 
+  void start() =>
+      MediaNotification.instance.start([HymnMediaSource(player: player)]);
+
   setUp(() {
     player = _FakePlayer();
     calls.clear();
+    nowPlaying.start(hymnId: 9, title: 'Hino', album: 'Hinário');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       (calls[call.method] ??= <Object?>[]).add(call.arguments);
@@ -91,14 +96,16 @@ void main() {
   });
 
   tearDown(() {
-    MediaStateMirror.stop();
+    MediaNotification.instance.stop();
+    HymnMediaSource.page = null;
+    nowPlaying.stop();
     MediaSession.release();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
   });
 
   test('player tocando → setPlaybackState(isPlaying: true) no nativo', () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
 
     player.emitPlaying(true);
@@ -113,28 +120,30 @@ void main() {
     // separada no desenho atual (era assert incorreto do teste).
   });
 
-  test('player toca → startMediaService; para → stopMediaService (One UI freeze)',
-      () async {
-    MediaStateMirror.start(player: player);
+  test('serviço sobe ao tocar, continua pausado e desce ao parar', () async {
+    start();
     await _pump();
+    expect(calls.containsKey('startMediaService'), isFalse,
+        reason: 'hino só selecionado não aparece na notificação');
 
     player.emitPlaying(true);
     await _pump();
-    await _pump();
-    expect(calls.containsKey('startMediaService'), isTrue,
-        reason: 'FGS de mídia deve subir quando o player toca '
-            '(One UI congela processo sem serviço foreground)');
+    expect(calls['startMediaService'], hasLength(1));
 
-    calls.clear();
     player.emitPlaying(false);
     await _pump();
+    expect(calls.containsKey('stopMediaService'), isFalse,
+        reason: 'pausado, os botões precisam responder em segundo plano');
+
+    MediaSession.onStop!();
     await _pump();
-    expect(calls.containsKey('stopMediaService'), isTrue,
-        reason: 'FGS deve descer quando o player para (sem notificação órfã)');
+    expect(nowPlaying.track, isNull);
+    expect(calls['stopMediaService'], hasLength(1));
+    expect(calls['hide'], hasLength(1));
   });
 
   test('player pausa → setPlaybackState(isPlaying: false) — bug 15:57', () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
     player.emitPlaying(true);
     await _pump();
@@ -149,7 +158,7 @@ void main() {
   });
 
   test('posição atualiza setPlaybackState com positionMs', () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
 
     player.emitPlaying(true);
@@ -164,7 +173,7 @@ void main() {
   });
 
   test('faixa termina (completion) → sessão pausada', () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
     player.emitPlaying(true);
     await _pump();
@@ -178,7 +187,7 @@ void main() {
   });
 
   test('nowPlaying.start() → setMetadata com título/álbum da faixa', () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
 
     nowPlaying.start(
@@ -187,6 +196,7 @@ void main() {
       album: 'Hinários',
       durationMs: 137000,
     );
+    player.emitPlaying(true);
     await _pump();
     await _pump();
 
@@ -199,9 +209,11 @@ void main() {
 
   test('play pela notificação retoma sem reiniciar a faixa (#125)', () async {
     player.currentUrl = 'https://example.test/hino.mp3';
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
 
+    player.emitPlaying(true);
+    await _pump();
     MediaSession.onPlayPause!(true);
     await _pump();
 
@@ -213,47 +225,45 @@ void main() {
   });
 
   test('pause pela notificação pausa o player', () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
 
+    player.emitPlaying(true);
+    await _pump();
     MediaSession.onPlayPause!(false);
     await _pump();
 
     expect(player.actions, contains('pause'));
   });
 
-  test('installGlobalHandlers devolve os controles ao espelho após a página',
+  test('página aberta troca slides; fechada, os controles voltam ao player',
       () async {
-    MediaStateMirror.start(player: player);
+    start();
     await _pump();
+    player.emitPlaying(true);
     player.emitPosition(const Duration(seconds: 40));
     await _pump();
 
-    // A página viva sobrepõe os callbacks (prev/next trocam slide).
     var slidePrev = 0;
-    MediaSession.onPrev = () => slidePrev++;
-    MediaSession.onPlayPause = null;
+    HymnMediaSource.page = HymnPageControls(
+      playPause: (_) {},
+      previous: () => slidePrev++,
+      next: () {},
+    );
+    MediaSession.onPrev!();
+    expect(slidePrev, 1);
+    expect(player.actions, isEmpty);
 
-    // Página disposta (ex.: dentro do PiP): os controles voltam ao espelho.
-    MediaStateMirror.installGlobalHandlers();
+    HymnMediaSource.page = null;
     MediaSession.onPrev!();
     await _pump();
-    await _pump();
-
-    expect(slidePrev, 0);
+    expect(slidePrev, 1);
     expect(player.actions, contains('seek:25'));
-    expect(MediaSession.onPlayPause, isNotNull);
-  });
-
-  test('installGlobalHandlers sem start não liga controles', () {
-    MediaSession.onPrev = null;
-    MediaStateMirror.installGlobalHandlers();
-    expect(MediaSession.onPrev, isNull);
   });
 
   test('start é idempotente (sem duplicar listeners)', () async {
-    MediaStateMirror.start(player: player);
-    MediaStateMirror.start(player: player);
+    start();
+    start();
     await _pump();
 
     player.emitPlaying(true);

@@ -13,7 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/services/bundle/bundle_sync_boot.dart';
-import 'core/services/media_state_mirror.dart';
+import 'package:louvorja_piano_mobile/app/media_sources.dart';
+import 'package:louvorja_piano_mobile/core/services/media_notification.dart';
 import 'core/services/onboarding_preferences.dart';
 import 'core/services/offline_status.dart';
 import 'core/services/settings_controller.dart';
@@ -73,11 +74,11 @@ void main() async {
     offlineStream: offlineStatus.onOfflineChanged,
   );
 
-  // SPEC media-service (apk#132 follow-up): espelho player → MediaSession.
+  // SPEC media-service (apk#132 follow-up): tudo que toca → MediaSession.
   // Notificação MediaStyle, lock screen e barra do PiP leem a MESMA sessão
   // (padrão YouTube/Spotify). Sem isso a barra nativa nasce com estado
   // congelado e nenhum controle tem efeito (evidência A15 15:57).
-  MediaStateMirror.start();
+  MediaNotification.instance.start(appMediaSources());
 
   await runWithTelemetry(() async {
     runApp(
