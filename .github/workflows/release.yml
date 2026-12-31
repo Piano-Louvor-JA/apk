@@ -210,9 +210,13 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-        # Assinatura automática na nuvem (cloud signing) via chave da API:
-        # dispensa importar certificado/profile. ExportOptions.plist usa
-        # destination=upload, então o export já envia o build ao TestFlight.
+        # O archive sai sem assinatura: assinado, o Xcode criava um certificado
+        # Apple Development por release (cada runner é novo) até estourar o
+        # limite da conta. Só o export assina, na nuvem (cloud signing) via
+        # chave da API. Se o app ganhar um .entitlements, rever: ele não entra
+        # num archive sem assinatura.
+        # ExportOptions.plist usa destination=upload, então o export já envia o
+        # build ao TestFlight.
         run: |
           AUTH=(-allowProvisioningUpdates
                 -authenticationKeyPath "$ASC_KEY_PATH"
@@ -220,7 +224,8 @@ jobs:
                 -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
             -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath build/ios/Runner.xcarchive archive "${AUTH[@]}"
+            -archivePath build/ios/Runner.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO
           xcodebuild -exportArchive -archivePath build/ios/Runner.xcarchive \
             -exportOptionsPlist ios/ExportOptions.plist \
             -exportPath build/ios/export "${AUTH[@]}"
