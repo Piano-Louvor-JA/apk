@@ -2,6 +2,7 @@ library;
 
 import 'package:louvorja_piano_mobile/core/errors/louvorja_api_exception.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:louvorja_piano_mobile/core/utils/bible_catalog.dart';
 import 'package:louvorja_piano_mobile/core/utils/scripture_format.dart';
 import 'package:louvorja_piano_mobile/domain/entities/bible_book.dart';
 import 'package:louvorja_piano_mobile/domain/entities/bible_version.dart';
@@ -142,6 +143,25 @@ class BibleBloc extends Bloc<BibleEvent, BibleState> {
 
   BibleRepository get repository => _repository;
 
+  /// Livros de todas as versões do idioma; o estado só leva os da escolhida.
+  List<BibleBook> _allBooks = const [];
+
+  List<BibleBook> _booksOf(int versionId) {
+    final books = BibleCatalog.booksForVersion(_allBooks, versionId);
+    return books.isEmpty ? _allBooks : books;
+  }
+
+  /// O livro [bookId] dentro de [books], mesmo que o id seja de outra versão.
+  BibleBook? _sameBook(List<BibleBook> books, int bookId) {
+    final exact = books.where((b) => b.id == bookId).firstOrNull;
+    if (exact != null) return exact;
+    final number = _allBooks
+        .where((b) => b.id == bookId)
+        .firstOrNull
+        ?.bookNumber;
+    return books.where((b) => b.bookNumber == number).firstOrNull;
+  }
+
   Future<void> _onBootstrap(
     BibleBootstrap event,
     Emitter<BibleState> emit,
@@ -157,32 +177,22 @@ class BibleBloc extends Bloc<BibleEvent, BibleState> {
         return;
       }
 
-      final versionId = ScriptureFormat.pickDefaultVersionId(
-        versions
-            .map(
-              (v) => BibleVersionDef(
-                id: v.id,
-                abbreviation: v.abbreviation,
-                name: v.name,
-              ),
-            )
-            .toList(),
-        null,
-      );
-
-      final firstBook = books.first;
+      _allBooks = books;
+      final versionId =
+          BibleCatalog.defaultVersionId(versions) ?? versions.first.id;
+      final versionBooks = _booksOf(versionId);
+      final firstBook = versionBooks.first;
       final verses = await _repository.getChapter(
-        versionId ?? versions.first.id,
+        versionId,
         firstBook.id,
         1,
       );
 
       emit(
         BibleLoaded(
-          books: books,
+          books: versionBooks,
           versions: versions,
-          // coverage:ignore-line
-          selectedVersionId: versionId ?? versions.first.id,
+          selectedVersionId: versionId,
           selectedBookId: firstBook.id,
           selectedChapter: 1,
           verses: verses,
@@ -203,15 +213,21 @@ class BibleBloc extends Bloc<BibleEvent, BibleState> {
     final state = this.state;
     if (state is! BibleLoaded) return;
 
+    final books = _booksOf(event.versionId);
+    final bookId =
+        _sameBook(books, state.selectedBookId)?.id ?? state.selectedBookId;
+
     try {
       final verses = await _repository.getChapter(
         event.versionId,
-        state.selectedBookId,
+        bookId,
         state.selectedChapter,
       );
       emit(
         state.copyWith(
+          books: books,
           selectedVersionId: event.versionId,
+          selectedBookId: bookId,
           verses: verses,
           selectedVerses: const [],
         ),
@@ -231,7 +247,7 @@ class BibleBloc extends Bloc<BibleEvent, BibleState> {
     final state = this.state;
     if (state is! BibleLoaded) return;
 
-    final book = state.books.where((b) => b.id == event.bookId).firstOrNull;
+    final book = _sameBook(state.books, event.bookId);
     if (book == null) return;
 
     final chapter = state.selectedChapter > book.chapters
@@ -242,12 +258,12 @@ class BibleBloc extends Bloc<BibleEvent, BibleState> {
     try {
       final verses = await _repository.getChapter(
         state.selectedVersionId,
-        event.bookId,
+        book.id,
         chapter,
       );
       emit(
         state.copyWith(
-          selectedBookId: event.bookId,
+          selectedBookId: book.id,
           selectedChapter: chapter,
           verses: verses,
           selectedVerses: const [],

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:louvorja_piano_mobile/core/utils/bible_catalog.dart';
 import 'package:louvorja_piano_mobile/data/repositories/liturgy_catalog_repository.dart';
 import 'package:louvorja_piano_mobile/domain/entities/bible_book.dart';
 
@@ -24,7 +25,13 @@ class _LiturgyVerseFieldsState extends State<LiturgyVerseFields> {
     super.didChangeDependencies();
     _books ??= LiturgyCatalogRepository.open(
       EasyLocalization.of(context)?.locale.languageCode ?? 'pt',
-    ).then((repo) => repo.getBooks());
+    ).then((repo) async {
+      final books = await repo.getBooks();
+      final versionId = BibleCatalog.defaultVersionId(await repo.getVersions());
+      return versionId == null
+          ? books
+          : BibleCatalog.booksForVersion(books, versionId);
+    });
   }
 
   @override

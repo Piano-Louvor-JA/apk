@@ -18,6 +18,7 @@ import 'package:louvorja_piano_mobile/data/repositories/bible_repository_impl.da
 import 'package:louvorja_piano_mobile/app/theme/app_radius.dart';
 import 'package:louvorja_piano_mobile/core/services/bible_search_index.dart';
 import 'package:louvorja_piano_mobile/core/services/global_search_service.dart';
+import 'package:louvorja_piano_mobile/core/utils/bible_catalog.dart';
 import 'package:louvorja_piano_mobile/domain/entities/bible_book.dart';
 import 'package:louvorja_piano_mobile/core/services/bible_offline_versions.dart';
 import 'package:louvorja_piano_mobile/presentation/bible/book_colors.dart';
@@ -52,8 +53,7 @@ class BiblePage extends StatelessWidget {
       baseUrls: ApiConfig.databaseUrls(),
       filesUrls: ApiConfig.filesUrls(),
       apiToken: const String.fromEnvironment('API_TOKEN', defaultValue: ''),
-      // API possui catálogo espanhol; EN faz fallback para catálogo PT.
-      languagePrefix: context.locale.languageCode == 'es' ? 'es' : 'pt',
+      languagePrefix: BibleCatalog.languageOf(context.locale.languageCode),
     );
     final bloc = BibleBloc(BibleRepositoryImpl(api, CatalogCache.noop()))
       ..add(BibleBootstrap());
@@ -474,7 +474,9 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final versionLanguage = context.locale.languageCode == 'es' ? 'es' : 'pt';
+    final versionLanguage = BibleCatalog.languageOf(
+      context.locale.languageCode,
+    );
     final langVersions = state.versions
         .where((version) => version.languageId == versionLanguage)
         .toList();

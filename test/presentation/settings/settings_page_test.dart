@@ -1,11 +1,14 @@
 library;
 
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:louvorja_piano_mobile/core/services/settings_controller.dart';
 import 'package:louvorja_piano_mobile/presentation/settings/settings_page.dart';
+import 'package:louvorja_piano_mobile/presentation/settings/widgets/language_select.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -86,42 +89,46 @@ void main() {
     expect(controller.themeMode, ThemeMode.system);
   });
 
-  testWidgets('chips de idioma acionam setLocale', (tester) async {
-    final controller = SettingsController();
-    await tester.pumpWidget(_subject(controller));
-    await tester.pumpAndSettle();
+  test('cada idioma aparece uma vez e tem tradução no app', () {
+    final codes = [
+      for (final (locale, _) in LanguageSelect.languages) locale.languageCode,
+    ];
+    expect(codes.toSet(), hasLength(codes.length));
 
-    final chips = tester
-        .widgetList<ChoiceChip>(find.byType(ChoiceChip))
-        .toList();
-    // Chips na ordem: 3 tema, 3 interação, 3 idioma
-    // Mas pode haver variação; procura por 'Portugues' e 'Espanol'
-    for (final chip in chips) {
-      final label = (chip.label as Text).data ?? '';
-      if (label.contains('Portugues') || label.contains('Espanol')) {
-        chip.onSelected?.call(true);
-        await tester.pump();
-      }
-    }
+    final files = Directory('assets/translations')
+        .listSync()
+        .where((f) => f.path.endsWith('.json'))
+        .map((f) => f.uri.pathSegments.last.split(RegExp('[-.]')).first)
+        .toSet();
+    expect(codes.toSet(), files);
   });
 
-  testWidgets('tap em Espanhol aciona setLocale', (tester) async {
-    final controller = SettingsController();
-    await tester.pumpWidget(_subject(controller));
+  testWidgets('select de idioma troca para o idioma escolhido', (tester) async {
+    Locale? chosen;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LanguageSelect(
+            locale: const Locale('pt', 'BR'),
+            onChanged: (value) => chosen = value,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(LanguageSelect));
+    await tester.pumpAndSettle();
+    final polish = find.text('settings.languagePolish');
+    await tester.scrollUntilVisible(
+      polish,
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(polish);
     await tester.pumpAndSettle();
 
-    // Procurar o _ChoiceChip com texto que contem 'Espanol' e dar tap
-    final chips = tester
-        .widgetList<ChoiceChip>(find.byType(ChoiceChip))
-        .toList();
-    for (final chip in chips) {
-      final label = (chip.label as Text).data ?? '';
-      if (label.contains('Espanol')) {
-        await tester.tap(find.byWidget(chip));
-        await tester.pump();
-        break;
-      }
-    }
+    // Antes, o primeiro "Polski" da lista mudava o app para hindi.
+    expect(chosen, const Locale('pl'));
   });
 
   testWidgets('acento, interação e glass acionam callbacks reais', (
