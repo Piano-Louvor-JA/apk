@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -1530,25 +1531,13 @@ class _RemoteHymnsPanelState extends State<RemoteHymnsPanel> {
 }
 
 /// Controles do áudio que toca no desktop durante o sorteio.
-class _RandomAudioControls extends StatefulWidget {
+class _RandomAudioControls extends StatelessWidget {
   const _RandomAudioControls({required this.random, required this.send});
   final RemoteRandomState random;
   final RemoteSend send;
   @override
-  State<_RandomAudioControls> createState() => _RandomAudioControlsState();
-}
-
-class _RandomAudioControlsState extends State<_RandomAudioControls> {
-  double? _volume;
-  @override
-  void didUpdateWidget(covariant _RandomAudioControls oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.random.audioVolume != widget.random.audioVolume) _volume = null;
-  }
-  @override
   Widget build(BuildContext context) {
-    final r = widget.random;
-    final volume = _volume ?? r.audioVolume.toDouble();
+    final r = random;
     final custom = r.audioSource == 'custom' && r.customAudioFiles.contains(r.customAudioFile);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('remote.random.audioTitle'.tr(), style: Theme.of(context).textTheme.titleSmall),
@@ -1564,8 +1553,8 @@ class _RandomAudioControlsState extends State<_RandomAudioControls> {
             for (final file in r.customAudioFiles) DropdownMenuItem(value: 'custom:$file', child: Text(file, maxLines: 1, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: (value) {
-            if (value == 'default') { widget.send(RemoteAction.randomUseDefaultAudio); }
-            else if (value != null && value.startsWith('custom:')) { widget.send(RemoteAction.randomUseCustomAudio, name: value.substring(7)); }
+            if (value == 'default') { send(RemoteAction.randomUseDefaultAudio); }
+            else if (value != null && value.startsWith('custom:')) { send(RemoteAction.randomUseCustomAudio, name: value.substring(7)); }
           },
         )),
       ),
@@ -1574,22 +1563,20 @@ class _RandomAudioControlsState extends State<_RandomAudioControls> {
           key: const Key('remote-random-audio-play'),
           tooltip: (r.audioPlaying ? 'remote.pause' : 'remote.play').tr(),
           icon: Icon(r.audioPlaying ? TablerIcons.playerPause : TablerIcons.playerPlay),
-          onPressed: () => widget.send(RemoteAction.randomToggleAudio),
+          onPressed: () => send(RemoteAction.randomToggleAudio),
         ),
         IconButton(
           key: const Key('remote-random-audio-mute'),
           tooltip: 'remote.random.audioMute'.tr(),
           isSelected: r.audioMuted,
           icon: Icon(r.audioMuted ? TablerIcons.volumeOff : TablerIcons.volume),
-          onPressed: () => widget.send(RemoteAction.randomToggleAudioMute),
+          onPressed: () => send(RemoteAction.randomToggleAudioMute),
         ),
-        Expanded(child: Slider(
-          key: const Key('remote-random-audio-volume'),
-          min: 0, max: 100, value: volume, label: '${volume.round()}%',
-          onChanged: (value) => setState(() => _volume = value),
-          onChangeEnd: (value) => widget.send(RemoteAction.randomSetAudioVolume, volume: value.round()),
+        Expanded(child: VolumeSlider(
+          sliderKey: const Key('remote-random-audio-volume'),
+          value: r.audioVolume,
+          onSend: (value) => send(RemoteAction.randomSetAudioVolume, volume: value),
         )),
-        Text('${volume.round()}%'),
       ]),
     ]);
   }

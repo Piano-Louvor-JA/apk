@@ -42,9 +42,9 @@ class _CatalogAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  // pt e es têm catálogo próprio; os outros idiomas usam o português.
+  // pt, es e en têm catálogo próprio; os outros idiomas usam o português.
   const languages = [
-    'pt', 'es', 'en', 'fr', 'ru', 'uk', 'it', 'nl', 'pl', 'tr', 'ja', 'ko', //
+    'pt', 'es', 'fr', 'ru', 'uk', 'it', 'nl', 'pl', 'tr', 'ja', 'ko', //
     'zh', 'ar', 'hi',
   ];
 
