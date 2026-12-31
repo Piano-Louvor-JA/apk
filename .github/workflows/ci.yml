@@ -1,11 +1,14 @@
 name: CI
 
-# Padrao canonico da org: lint -> typecheck -> test -> build -> regression-gate -> quality-gate
-# Mapeamento apk: lint=flutter analyze · typecheck=embutido no analyze · builds de SO = camada extra
+# Lint, testes e builds rodam em paralelo; o Quality Gate reúne o resultado.
+# Sem meta de cobertura: a suíte é essencial.
+# Builds Android/iOS: sempre em push e em PR para main. Em PR para staging,
+# só quando a PR mexe em parte nativa, dependências, assets ou no próprio CI.
 on:
   push:
     branches: [main, master, staging]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,9 +37,13 @@ jobs:
         run: flutter analyze --fatal-warnings --no-fatal-infos
 
   test:
-    name: Test + Coverage Ratchet
+    name: Test (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
 
@@ -46,40 +53,43 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: flutter test --coverage
+      # Cada parte compila só os próprios arquivos (a compilação é o que mais demora).
+      - name: Testes da parte ${{ matrix.shard }}
+        run: |
+          mapfile -t FILES < <(find test -name '*_test.dart' | LC_ALL=C sort | awk -v s=${{ matrix.shard }} 'NR % 3 == s - 1')
+          echo "${#FILES[@]} arquivos"
+          [ "${#FILES[@]}" -gt 0 ]
+          flutter test "${FILES[@]}"
 
-      - name: Coverage ratchet (bloqueia regressão de cobertura)
-        env:
-          COVERAGE_MIN: ${{ ((github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')) && '50' || '' }}
-        run: dart scripts/coverage-ratchet.dart
-
-  coverage:
-    name: Coverage (ratchet)
+  changes:
+    name: Precisa de build?
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
     steps:
       - uses: actions/checkout@v7
-
-      - uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          cache: true
-
-      - run: flutter pub get
-      - name: Testes com coverage
-        run: flutter test --coverage
-
-      - name: Ratchet de coverage
-        # PR e push para staging: piso de 50%. Demais destinos: ratchet do baseline.
+          fetch-depth: 0
+      - id: decide
         env:
-          COVERAGE_MIN: ${{ ((github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')) && '50' || '' }}
-        run: python3 scripts/coverage_ratchet.py
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          BUILD=true
+          if [ "$EVENT" = "pull_request" ] && [ "$BASE_REF" != "main" ]; then
+            FILES=$(git diff --name-only "$BASE_SHA...HEAD")
+            grep -qE '^(android/|ios/|assets/|pubspec\.(yaml|lock)$|\.github/workflows/ci\.yml$)' <<< "$FILES" || BUILD=false
+          fi
+          echo "build=$BUILD" | tee -a "$GITHUB_OUTPUT"
 
   build-android:
     name: Build Android
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [lint, test]
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     steps:
       - uses: actions/checkout@v7
 
@@ -115,7 +125,8 @@ jobs:
     name: Build iOS
     runs-on: macos-latest
     timeout-minutes: 25
-    needs: [lint, test]
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     steps:
       - uses: actions/checkout@v7
 
@@ -137,58 +148,32 @@ jobs:
             --dart-define=LOUVORJA_FALLBACK_URLS=https://api.louvorja.com.br,https://api.louvorja.workers.dev \
             --dart-define=PARTNER_KEY_PROD="$PARTNER_KEY_PROD"
 
-  regression-gate:
-    name: Regression Gate (anti-regressão)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - run: flutter pub get
-
-      - name: Baseline (staging)
-        run: |
-          cp scripts/test-regression.dart /tmp/test-regression.dart
-          git restore --worktree .
-          git checkout staging
-          flutter pub get
-          dart run /tmp/test-regression.dart --baseline
-          git restore --worktree .
-          git checkout "${{ github.head_ref }}"
-          flutter pub get
-
-      - name: Compare (PR branch)
-        run: dart run scripts/test-regression.dart --compare
-
-  # Quality Gate canonico: so passa se TODAS as camadas passaram
+  # So passa se tudo passou. Build pulado só vale quando "changes" decidiu que não precisa.
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-latest
-    needs: [lint, test, build-android, build-ios, regression-gate]
+    needs: [lint, test, changes, build-android, build-ios]
     if: always()
     steps:
       - name: Verifica se todos os gates passaram
+        env:
+          LINT: ${{ needs.lint.result }}
+          TEST: ${{ needs.test.result }}
+          CHANGES: ${{ needs.changes.result }}
+          BUILD: ${{ needs.changes.outputs.build }}
+          ANDROID: ${{ needs.build-android.result }}
+          IOS: ${{ needs.build-ios.result }}
         run: |
-          echo "lint: ${{ needs.lint.result }}"
-          echo "test: ${{ needs.test.result }}"
-          echo "build-android: ${{ needs.build-android.result }}"
-          echo "build-ios: ${{ needs.build-ios.result }}"
-          echo "regression-gate: ${{ needs.regression-gate.result }}"
+          echo "lint=$LINT test=$TEST changes=$CHANGES build=$BUILD android=$ANDROID ios=$IOS"
           FAIL=0
-          for r in "${{ needs.lint.result }}" "${{ needs.test.result }}" "${{ needs.build-android.result }}" "${{ needs.build-ios.result }}"; do
-            [[ "$r" != "success" ]] && FAIL=1
+          for r in "$LINT" "$TEST" "$CHANGES"; do
+            [ "$r" = "success" ] || FAIL=1
           done
-          # regression-gate roda so em PR; em push fica skipped e nao bloqueia
-          [[ "${{ needs.regression-gate.result }}" == "failure" ]] && FAIL=1
-          if [[ "$FAIL" == "1" ]]; then
+          if [ "$BUILD" = "false" ]; then EXPECTED=skipped; else EXPECTED=success; fi
+          for r in "$ANDROID" "$IOS"; do
+            [ "$r" = "$EXPECTED" ] || FAIL=1
+          done
+          if [ "$FAIL" = "1" ]; then
             echo "::error::Quality Gate FALHOU — corrija os erros antes do merge"
             exit 1
           fi

@@ -48,15 +48,3 @@ jobs:
           grep -A3 -q "String.fromEnvironment" lib/core/services/update_service.dart
           grep -A3 "String.fromEnvironment" lib/core/services/update_service.dart | grep -q "GH_TOKEN"
           ! grep -RInE --exclude-dir=.git "Authorization: token ghp_" lib
-
-  analyze:
-    name: dart analyze (warning bloqueia)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter analyze --fatal-warnings --no-fatal-infos
