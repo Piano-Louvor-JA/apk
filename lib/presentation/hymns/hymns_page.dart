@@ -3,7 +3,7 @@ library;
 import "dart:async";
 import 'dart:ui' show ImageFilter;
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:louvorja_piano_mobile/core/services/media_image_cache.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -27,6 +27,7 @@ import 'package:louvorja_piano_mobile/core/services/offline_music_service.dart';
 import 'package:louvorja_piano_mobile/data/datasources/remote/louvorja_api_impl.dart';
 import 'package:louvorja_piano_mobile/data/repositories/hymn_repository_impl.dart';
 import 'package:louvorja_piano_mobile/core/services/hymn_audio_player.dart';
+import 'package:louvorja_piano_mobile/core/services/hymn_playback.dart';
 import 'package:louvorja_piano_mobile/core/services/now_playing.dart';
 import 'package:louvorja_piano_mobile/presentation/playlists/playlist_sheets.dart';
 import 'package:louvorja_piano_mobile/core/constants/api_config.dart';
@@ -186,19 +187,22 @@ class _HymnsViewState extends State<_HymnsView> {
   Future<void> _openSearchResult(BuildContext context, Hymn hymn) async {
     try {
       final repo = context.read<HymnsBloc>().repository;
-      final detail = await repo.getHymnDetails(hymn.id);
+      final playback = await HymnPlayback.resolve(
+        musicId: hymn.id,
+        fetchDetail: () => repo.getHymnDetails(hymn.id),
+        fallback: hymn,
+        offline: OfflineMusicService(),
+      );
       if (!context.mounted) return;
 
-      final url = detail.urlMusic ?? '';
-      if (url.isEmpty) {
-        if (!context.mounted) return;
+      if (playback == null) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('errors.notFound'.tr())));
         return;
       }
 
-      final source = DownloadUrlBuilder.build(url);
+      final (:detail, :source, :isLocal) = playback;
       final player = HymnAudioPlayer.instance;
 
       nowPlaying.start(
@@ -209,6 +213,7 @@ class _HymnsViewState extends State<_HymnsView> {
         durationMs: detail.durationMs,
         detail: detail,
         audioSource: source,
+        audioIsLocal: isLocal,
       );
       await player.playUrl(source);
       // Resultado da busca só toca: a letra aparece na prévia do
@@ -766,10 +771,10 @@ class _AlbumCard extends StatelessWidget {
                           )
                         : fullCoverUrl != null
                         // coverage:ignore-start
-                        // CachedNetworkImage faz HTTP real.
+                        // MediaImage faz HTTP real.
                         // BMP da API nao decodifica no Flutter Web;
                         // erro cai no placeholder com cor do album.
-                        ? CachedNetworkImage(
+                        ? MediaImage(
                             imageUrl: fullCoverUrl,
                             width: 64,
                             height: 64,
@@ -873,7 +878,7 @@ class _SearchResultTile extends StatelessWidget {
             errorBuilder: (_, _, _) => placeholder(),
           )
         // coverage:ignore-start
-        : CachedNetworkImage(
+        : MediaImage(
             imageUrl: DownloadUrlBuilder.build(coverUrl),
             width: size,
             height: size,
@@ -1055,7 +1060,7 @@ class _DownloadAllButton extends StatelessWidget {
 }
 
 /// Backdrop do convite: preview real do catálogo pt-BR (capas via
-/// CachedNetworkImage — como o grid normal, mas não funcional) ou, quando
+/// MediaImage — como o grid normal, mas não funcional) ou, quando
 /// vazio/erro de rede, mockup estático de 12 cards com gradientes
 /// (paridade visual com o desktop PR app#607 f77bd8b0).
 class _CatalogInviteBackdrop extends StatelessWidget {
@@ -1194,7 +1199,7 @@ class _PreviewCover extends StatelessWidget {
           topLeft: Radius.circular(8),
           bottomRight: Radius.circular(8),
         ),
-        child: CachedNetworkImage(
+        child: MediaImage(
           imageUrl: fullCoverUrl,
           width: size,
           height: size,

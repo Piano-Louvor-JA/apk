@@ -8,19 +8,20 @@ import '../../data/repositories/music_offline_repository_native.dart';
 import 'offline_music_port.dart';
 
 class OfflineMusicService implements OfflineMusicPort, OfflineLibraryPort {
-  MusicOfflineRepository? _repository;
+  /// Um índice só para o app: cada tela com o seu gravava por cima do que as
+  /// outras tinham baixado.
+  static final _repositories = <String, MusicOfflineRepository>{};
 
   @override
   bool get isSupported => true;
 
   Future<MusicOfflineRepository> _repositoryForApp() async {
-    if (_repository != null) return _repository!;
     final documents = await getApplicationDocumentsDirectory();
-    _repository = MusicOfflineRepository(
-      createApiDio(),
-      '${documents.path}/music-offline',
+    final root = '${documents.path}/music-offline';
+    return _repositories.putIfAbsent(
+      root,
+      () => MusicOfflineRepository(createApiDio(), root),
     );
-    return _repository!;
   }
 
   @override
