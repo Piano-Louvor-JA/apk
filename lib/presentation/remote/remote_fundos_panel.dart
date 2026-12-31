@@ -2,6 +2,7 @@
 // no computador com o player do módulo (padrões e do usuário, tocar todos,
 // aleatório, repetir, posição e volume). Baixar, importar, renomear e apagar
 // continuam no desktop.
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -196,6 +197,11 @@ class _RemoteFundosPanelState extends State<RemoteFundosPanel> {
                   icon: const Icon(TablerIcons.playerStop),
                   onPressed: () => _send(RemoteAction.fundosStop),
                 ),
+              ],
+            ),
+            // Linha própria: a barra precisa de largura para ser precisa.
+            Row(
+              children: [
                 IconButton(
                   key: const Key('remote-fundos-mute'),
                   tooltip: (model.muted ? 'remote.unmute' : 'remote.mute').tr(),
@@ -205,17 +211,11 @@ class _RemoteFundosPanelState extends State<RemoteFundosPanel> {
                   onPressed: () => _send(RemoteAction.fundosToggleMute),
                 ),
                 Expanded(
-                  child: Slider(
-                    key: const Key('remote-fundos-volume'),
-                    value: model.volume.toDouble(),
-                    max: 100,
-                    divisions: 20,
-                    label: '${model.volume}%',
-                    onChanged: (_) {},
-                    onChangeEnd: (value) => _send(
-                      RemoteAction.fundosSetVolume,
-                      volume: value.round(),
-                    ),
+                  child: VolumeSlider(
+                    sliderKey: const Key('remote-fundos-volume'),
+                    value: model.volume,
+                    onSend: (value) =>
+                        _send(RemoteAction.fundosSetVolume, volume: value),
                   ),
                 ),
               ],

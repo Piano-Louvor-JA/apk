@@ -1,6 +1,7 @@
 // Fundos musicais no próprio celular: baixar os padrões, importar fundos do
 // usuário, renomear, apagar e tocar (tocar todos, aleatório, repetir,
 // posição e volume). Mesmo layout em acordeão do Controle Remoto.
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -279,6 +280,11 @@ class _FundosMusicaisPageState extends State<FundosMusicaisPage> {
                   icon: const Icon(TablerIcons.playerStop),
                   onPressed: _c.stop,
                 ),
+              ],
+            ),
+            // Linha própria: a barra precisa de largura para ser precisa.
+            Row(
+              children: [
                 IconButton(
                   key: const Key('fundos-mute'),
                   tooltip: (_c.muted ? 'fundos.unmute' : 'fundos.mute').tr(),
@@ -288,13 +294,10 @@ class _FundosMusicaisPageState extends State<FundosMusicaisPage> {
                   onPressed: _c.toggleMute,
                 ),
                 Expanded(
-                  child: Slider(
-                    key: const Key('fundos-volume'),
-                    value: _c.volume.toDouble(),
-                    max: 100,
-                    divisions: 20,
-                    label: '${_c.volume}%',
-                    onChanged: (value) => _c.setVolume(value.round()),
+                  child: VolumeSlider(
+                    sliderKey: const Key('fundos-volume'),
+                    value: _c.volume,
+                    onSend: _c.setVolume,
                   ),
                 ),
               ],

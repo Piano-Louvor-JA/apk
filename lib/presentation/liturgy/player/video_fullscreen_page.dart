@@ -1,3 +1,4 @@
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,7 +51,6 @@ class VideoFullscreenPage extends StatefulWidget {
 
 class _VideoFullscreenPageState extends State<VideoFullscreenPage> {
   double? _dragMs;
-  double? _dragVolume;
   int? _volumeBeforeMute;
   bool _volumeOpen = false;
   bool _closing = false;
@@ -105,7 +105,7 @@ class _VideoFullscreenPageState extends State<VideoFullscreenPage> {
   }
 
   /// Áudio, como na barra do player: o ícone abre o volume para cima
-  /// (barra vertical com o mudo embaixo); envia só ao soltar a barra.
+  /// (barra vertical com o mudo embaixo).
   Widget _audio(RemotePlayerState state) {
     final volume = state.volume.clamp(0, 100);
     final theme = Theme.of(context);
@@ -121,22 +121,19 @@ class _VideoFullscreenPageState extends State<VideoFullscreenPage> {
               borderRadius: BorderRadius.circular(16),
               child: SizedBox(
                 width: 44,
-                height: 180,
+                height: (MediaQuery.sizeOf(context).height * 0.4).clamp(
+                  180.0,
+                  320.0,
+                ),
                 child: Column(
                   children: [
                     Expanded(
-                      child: RotatedBox(
-                        quarterTurns: 3,
-                        child: Slider(
-                          key: const Key('video-fullscreen-volume'),
-                          value: _dragVolume ?? volume.toDouble(),
-                          max: 100,
-                          onChanged: (v) => setState(() => _dragVolume = v),
-                          onChangeEnd: (v) {
-                            setState(() => _dragVolume = null);
-                            _command(RemoteAction.setVolume, volume: v.round());
-                          },
-                        ),
+                      child: VolumeSlider(
+                        sliderKey: const Key('video-fullscreen-volume'),
+                        axis: Axis.vertical,
+                        value: volume,
+                        onSend: (value) =>
+                            _command(RemoteAction.setVolume, volume: value),
                       ),
                     ),
                     IconButton(

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
@@ -694,13 +695,19 @@ class LocalLiturgyMediaImpl implements LocalLiturgyMedia {
     );
   }
 
-  Future<void> _routeAudio() async {
+  /// Só o volume deste aparelho: roda a cada passo da barra, sem reenviar a
+  /// saída de áudio para as TVs.
+  Future<void> _applyVolume() async {
     final volume = _output == 'connections' && _projecting
         ? 0.0
         : _volume / 100;
     await _audio?.setVolume(volume);
     await video?.setVolume(volume);
     await web?.setVolume(volume);
+  }
+
+  Future<void> _routeAudio() async {
+    await _applyVolume();
     if (_palco.anyConnected) {
       _sendLive(PalcoMessage(type: 'audioOutput', fields: {'mode': _output}));
     } else {
@@ -828,7 +835,7 @@ class LocalLiturgyMediaImpl implements LocalLiturgyMedia {
         break;
       case RemoteAction.setVolume:
         _volume = (command.volume ?? _volume).clamp(0, 100);
-        await _routeAudio();
+        await _applyVolume();
         break;
       case RemoteAction.slideNext:
         await _slideTo(_slide + 1);
@@ -974,6 +981,8 @@ class LocalLiturgyMediaImpl implements LocalLiturgyMedia {
     _imageAutoplay?.cancel();
     _imageAutoplay = null;
     if (stopAudio && _audio?.currentUrl == _source) await _audio?.stop();
+    // O player é o mesmo dos hinos: devolve o volume escolhido lá.
+    await _audio?.setVolume(effectiveHymnVolume);
     _audio = null;
     final controller = video;
     video = null;

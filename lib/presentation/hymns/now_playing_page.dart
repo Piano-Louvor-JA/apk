@@ -1,6 +1,7 @@
 library;
 
 import 'dart:async';
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:louvorja_piano_mobile/core/utils/media_image_url.dart';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -187,7 +188,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     if (_noAudio || route == PalcoAudioRoute.tv) {
       widget.player.setVolume(0); // TV vira a caixa de som; celular = controle
     } else {
-      widget.player.setVolume(1); // local/mirror: som volta no celular
+      widget.player.setVolume(hymnVolume.value); // local/mirror: som volta no celular
     }
     setState(() {});
   }
@@ -235,7 +236,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     if (stage.audioRoute == PalcoAudioRoute.tv) {
       widget.player.setVolume(0); // mudo, não pausado (relógio dos slides)
     } else {
-      widget.player.setVolume(1);
+      widget.player.setVolume(hymnVolume.value);
     }
     final cover = await _resolveCoverForPalco();
     if (!mounted || _noAudio || source != _audioSource) return;
@@ -287,7 +288,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     try {
       if (play) {
         await widget.player.setVolume(
-          stage.isPalcoMode && stage.audioRoute == PalcoAudioRoute.tv ? 0 : 1,
+          effectiveHymnVolume,
         );
         await widget.player.resume();
         stage.resumeHymnAudio();
@@ -397,7 +398,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
         await widget.player.resume();
         if (position != null) await widget.player.seek(position);
         await widget.player.setVolume(
-          StageSession.instance.audioRoute == PalcoAudioRoute.tv ? 0 : 1,
+          StageSession.instance.audioRoute == PalcoAudioRoute.tv
+              ? 0
+              : hymnVolume.value,
         );
         await _routeAudio();
       }
@@ -478,7 +481,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
       await widget.player.setVolume(
         _noAudio || StageSession.instance.audioRoute == PalcoAudioRoute.tv
             ? 0
-            : 1,
+            : hymnVolume.value,
       );
       if (mounted) setState(() => _switchingMode = false);
     }
