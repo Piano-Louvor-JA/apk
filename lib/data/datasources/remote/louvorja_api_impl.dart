@@ -1,5 +1,6 @@
 library;
 
+import 'package:louvorja_piano_mobile/core/utils/bible_catalog.dart';
 import 'package:louvorja_piano_mobile/core/network/api_dio.dart';
 import 'package:louvorja_piano_mobile/core/errors/louvorja_api_exception.dart';
 import 'package:louvorja_piano_mobile/core/platform_header.dart';
@@ -253,8 +254,7 @@ class LouvorjaApiImpl implements LouvorjaApiClient {
 
   @override
   Future<List<BibleBook>> fetchBibleBooks() async {
-    // Biblia disponivel em pt e es. EN nao tem. Fallback pt.
-    final prefix = languagePrefix == 'es' ? 'es' : 'pt';
+    final prefix = BibleCatalog.languageOf(languagePrefix);
     final data = await _fetchJson('${prefix}_bible_book');
     final list = data as List<dynamic>;
     return list
@@ -264,7 +264,7 @@ class LouvorjaApiImpl implements LouvorjaApiClient {
 
   @override
   Future<List<BibleVersion>> fetchBibleVersions() async {
-    final prefix = languagePrefix == 'es' ? 'es' : 'pt';
+    final prefix = BibleCatalog.languageOf(languagePrefix);
     final data = await _fetchJson('${prefix}_bible_version');
     final list = data as List<dynamic>;
     return list.map((e) {

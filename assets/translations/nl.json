@@ -353,7 +353,7 @@
     "interactionSoft": "Zacht",
     "interactionMist": "Nevel",
     "sectionGeneral": "Algemeen",
-    "languagePortuguese": "Portugees (BR)",
+    "languagePortuguese": "Português (BR)",
     "languageEnglish": "English",
     "languageSpanish": "Español",
     "version": "Versie",
@@ -450,7 +450,12 @@
     "dlnaSection": "DLNA-tv's (liederen/dia's)",
     "palcoSection": "Palco LouvorJA (webOS-ontvanger)",
     "palcoManual": "Palco handmatig verbinden",
-    "palcoManualHint": "IP van de tv waar de ontvanger al open staat"
+    "palcoManualHint": "IP van de tv waar de ontvanger al open staat",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "Synchronisatie",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "\"{name}\" wordt van je telefoon verwijderd.",
     "playError": "Kan dit nummer niet afspelen.",
     "unsupported": "Achtergrondmuziek is beschikbaar in de Android- en iOS-app."
+  },
+  "a11y": {
+    "openPlayer": "Mediaspeler openen",
+    "closeVolumeControl": "Volumebediening sluiten",
+    "verse": "Vers",
+    "untitledAlbum": "Naamloos"
   }
 }

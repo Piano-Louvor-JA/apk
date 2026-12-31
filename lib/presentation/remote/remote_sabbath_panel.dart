@@ -1,3 +1,4 @@
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -13,7 +14,7 @@ class RemoteSabbathPanel extends StatefulWidget {
 }
 
 class _RemoteSabbathPanelState extends State<RemoteSabbathPanel> {
-  double? _audioVolume, _videoVolume, _seek;
+  double? _seek;
   Future<void> _send(
     RemoteAction action, {
     int? index,
@@ -39,12 +40,6 @@ class _RemoteSabbathPanelState extends State<RemoteSabbathPanel> {
   @override
   void didUpdateWidget(covariant RemoteSabbathPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.state?.audioVolume != widget.state?.audioVolume) {
-      _audioVolume = null;
-    }
-    if (oldWidget.state?.videoVolume != widget.state?.videoVolume) {
-      _videoVolume = null;
-    }
     if (oldWidget.state?.remainingMs != widget.state?.remainingMs) _seek = null;
   }
 
@@ -486,18 +481,13 @@ class _RemoteSabbathPanelState extends State<RemoteSabbathPanel> {
                   ),
                 ),
                 Expanded(
-                  child: Slider(
-                    key: const Key('sabbath-volume'),
-                    value: _audioVolume ?? m.audioVolume.toDouble(),
-                    max: 100,
-                    onChanged: (value) => setState(() => _audioVolume = value),
-                    onChangeEnd: (value) => _send(
-                      RemoteAction.sabbathSetVolume,
-                      volume: value.round(),
-                    ),
+                  child: VolumeSlider(
+                    sliderKey: const Key('sabbath-volume'),
+                    value: m.audioVolume,
+                    onSend: (value) =>
+                        _send(RemoteAction.sabbathSetVolume, volume: value),
                   ),
                 ),
-                Text('${(_audioVolume ?? m.audioVolume).round()}%'),
               ],
             ),
             DropdownButtonFormField<String>(
@@ -535,17 +525,12 @@ class _RemoteSabbathPanelState extends State<RemoteSabbathPanel> {
                   ),
                 ),
                 Expanded(
-                  child: Slider(
-                    value: _videoVolume ?? m.videoVolume.toDouble(),
-                    max: 100,
-                    onChanged: (value) => setState(() => _videoVolume = value),
-                    onChangeEnd: (value) => _send(
-                      RemoteAction.sabbathSetVideoVolume,
-                      volume: value.round(),
-                    ),
+                  child: VolumeSlider(
+                    value: m.videoVolume,
+                    onSend: (value) =>
+                        _send(RemoteAction.sabbathSetVideoVolume, volume: value),
                   ),
                 ),
-                Text('${(_videoVolume ?? m.videoVolume).round()}%'),
               ],
             ),
         ]),

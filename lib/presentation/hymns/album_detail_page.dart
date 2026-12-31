@@ -1,5 +1,6 @@
 library;
 
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:louvorja_piano_mobile/data/datasources/local/playlist_storage.dart';
 import 'package:louvorja_piano_mobile/core/services/playlist_player.dart';
 import 'dart:math';
@@ -249,7 +250,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage>
       try {
         final stage = StageSession.instance;
         await player.setVolume(
-          stage.isPalcoMode && stage.audioRoute == PalcoAudioRoute.tv ? 0 : 1,
+          effectiveHymnVolume,
         );
         await player.resume();
         if (stage.isPalcoMode && stage.audioRoute != PalcoAudioRoute.local) {
@@ -336,6 +337,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage>
             number: hymn.number?.toString(),
             albumId: widget.albumId,
             albumName: hymnCatalogProvider.albumNameById(widget.albumId),
+            instrumental: instrumental,
           ),
         );
       }
@@ -361,7 +363,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage>
           // F3.3e: mudo, não pausado — player local é o relógio dos slides.
           await player.setVolume(0);
         } else {
-          await player.setVolume(1);
+          await player.setVolume(hymnVolume.value);
         }
       }
       // Online usa detalhe completo; offline preserva fluxo sem API.
@@ -430,6 +432,19 @@ class _AlbumDetailPageState extends State<AlbumDetailPage>
         return;
       }
       final source = local ?? DownloadUrlBuilder.build(relativeUrl!);
+      if (local == null) {
+        unawaited(
+          StreamCacheService(offline: _offline).onRemotePlay(
+            musicId: hymn.id,
+            url: source,
+            title: hymn.title ?? 'Hino #${hymn.id}',
+            number: hymn.number?.toString(),
+            albumId: widget.albumId,
+            albumName: hymnCatalogProvider.albumNameById(widget.albumId),
+            instrumental: instrumental,
+          ),
+        );
+      }
 
       // Detail completo (lyricRaw) pro reabrir via mini player —
       // hymn do catálogo não tem letra (bug 2026-08-21).

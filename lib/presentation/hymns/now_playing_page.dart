@@ -1,10 +1,11 @@
 library;
 
 import 'dart:async';
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:louvorja_piano_mobile/core/utils/media_image_url.dart';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:louvorja_piano_mobile/core/services/media_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -15,12 +16,13 @@ import 'package:louvorja_piano_mobile/core/services/download_url_builder.dart';
 import '../../core/services/offline_music_port.dart';
 import '../../core/services/offline_music_service.dart';
 import '../../core/services/playback_resolver.dart';
+import '../../core/services/stream_cache_service.dart';
 import 'package:louvorja_piano_mobile/presentation/custom/save_to_collection_sheet.dart';
 
 import '../../core/services/now_playing.dart';
 import '../../core/services/palco/palco_foreground.dart';
 import '../../core/services/pip_controller.dart';
-import '../../core/services/media_session.dart';
+import 'package:louvorja_piano_mobile/core/services/media_notification.dart';
 import '../../core/services/media_state_mirror.dart';
 import '../../core/services/dlna/stage_session.dart';
 import '../../core/services/palco/palco_controller.dart' show PalcoAudioRoute;
@@ -102,6 +104,14 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   final ValueNotifier<Duration?> _pipDuration = ValueNotifier<Duration?>(null);
   StreamSubscription<Duration>? _pipDurSub;
 
+  late final _pageControls = HymnPageControls(
+    playPause: (play) {
+      if (!_switchingMode) _setAudioPlaying(play);
+    },
+    previous: () => _goToSlide(_index - 1),
+    next: () => _goToSlide(_index + 1),
+  );
+
   static String _fmt(Duration? d) {
     if (d == null) return '0:00';
     final m = d.inMinutes;
@@ -149,31 +159,14 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     _pipDurSub = widget.player.durationStream.listen((d) {
       if (d.inMilliseconds > 0) _pipDuration.value = d;
     });
-    // Serviço mantém áudio/clock/sender vivos fora do app. É compartilhado
-    // com Palco e não pode ser parado ao entrar em PiP.
-    PalcoForeground.start();
+    // O serviço da notificação de mídia mantém áudio e slides vivos fora do
+    // app; com o Palco ligado, o dele continua ativo.
     PipController.setEnabled(true);
-    // MediaSession: notificação de mídia + lock screen + ações PiP.
-    //
-    // Com a página viva, ela comanda: play/pause pelo mesmo caminho do botão
+    // Com a página aberta, ela comanda: play/pause pelo mesmo caminho do botão
     // (retoma sem reiniciar e respeita a rota do Palco) e prev/next trocam o
-    // slide. No dispose os controles voltam ao MediaStateMirror (±15s), que
-    // responde mesmo sem página — era o bug do PiP com a página disposta.
-    MediaSession.onPlayPause = (play) {
-      if (_switchingMode) return;
-      _setAudioPlaying(play);
-    };
-    MediaSession.onPrev = () => _goToSlide(_index - 1);
-    MediaSession.onNext = () => _goToSlide(_index + 1);
-    MediaSession.init().then((_) {
-      if (!mounted) return;
-      MediaSession.setMetadata(
-        title: widget.detail.title ?? '',
-        album: nowPlaying.track?.album ?? '',
-        artUrl: widget.detail.imageUrl,
-        durationMs: widget.catalogDurationMs ?? widget.detail.durationMs ?? 0,
-      );
-    });
+    // slide. Ao fechar, os controles voltam ao HymnMediaSource.
+    HymnMediaSource.page = _pageControls;
+    MediaNotification.instance.refresh();
     // F3.2: roteia áudio pro palco (se ativo e modo != local).
     WidgetsBinding.instance.addPostFrameCallback((_) => _routeAudio());
   }
@@ -187,7 +180,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     if (_noAudio || route == PalcoAudioRoute.tv) {
       widget.player.setVolume(0); // TV vira a caixa de som; celular = controle
     } else {
-      widget.player.setVolume(1); // local/mirror: som volta no celular
+      widget.player.setVolume(hymnVolume.value); // local/mirror: som volta no celular
     }
     setState(() {});
   }
@@ -196,14 +189,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   void dispose() {
     NowPlayingPage.openCount -= 1;
     PipController.setEnabled(false);
-    // SPEC 13 (apk#132): NÃO dar MediaSession.release() aqui — os botões
-    // NATIVOS do PiP (RemoteActions) e da notificação disparam broadcasts
-    // que o receiver da sessão recebe; destruir a sessão no dispose matava
-    // os controles quando o usuário fechava a página dentro da janelinha
-    // (log: "Ignoring call to destroyed session"). A sessão vive enquanto o
-    // app vive; aqui só esconde a notificação (o receiver continua ativo).
-    MediaSession.hide();
-    MediaStateMirror.installGlobalHandlers();
+    // SPEC 13 (apk#132): a sessão de mídia vive enquanto o app vive; aqui só
+    // devolve os controles (outra página pode já ter assumido).
+    if (identical(HymnMediaSource.page, _pageControls)) {
+      HymnMediaSource.page = null;
+    }
+    MediaNotification.instance.refresh();
     if (!StageSession.instance.isOn) {
       WakelockPlus.disable();
       PalcoForeground.stop();
@@ -235,7 +226,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     if (stage.audioRoute == PalcoAudioRoute.tv) {
       widget.player.setVolume(0); // mudo, não pausado (relógio dos slides)
     } else {
-      widget.player.setVolume(1);
+      widget.player.setVolume(hymnVolume.value);
     }
     final cover = await _resolveCoverForPalco();
     if (!mounted || _noAudio || source != _audioSource) return;
@@ -287,7 +278,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     try {
       if (play) {
         await widget.player.setVolume(
-          stage.isPalcoMode && stage.audioRoute == PalcoAudioRoute.tv ? 0 : 1,
+          effectiveHymnVolume,
         );
         await widget.player.resume();
         stage.resumeHymnAudio();
@@ -295,10 +286,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
         await widget.player.pause();
         stage.pauseHymnAudio();
       }
-      await MediaSession.setPlaybackState(
-        isPlaying: play,
-        positionMs: _lastPosition?.inMilliseconds ?? 0,
-      );
       if (mounted) setState(() {});
       return true;
     } catch (_) {
@@ -397,14 +384,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
         await widget.player.resume();
         if (position != null) await widget.player.seek(position);
         await widget.player.setVolume(
-          StageSession.instance.audioRoute == PalcoAudioRoute.tv ? 0 : 1,
+          StageSession.instance.audioRoute == PalcoAudioRoute.tv
+              ? 0
+              : hymnVolume.value,
         );
         await _routeAudio();
       }
-      MediaSession.setPlaybackState(
-        isPlaying: !turningOff,
-        positionMs: _lastPosition?.inMilliseconds ?? 0,
-      );
     } catch (_) {
       if (mounted) {
         setState(() => _noAudio = !turningOff);
@@ -434,6 +419,19 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           : widget.detail.urlMusic;
       if (local == null && (relative == null || relative.isEmpty)) return;
       final source = local ?? DownloadUrlBuilder.build(relative!);
+      if (local == null) {
+        unawaited(
+          StreamCacheService(offline: _offline).onRemotePlay(
+            musicId: widget.detail.id,
+            url: source,
+            title: widget.detail.title ?? 'Hino #${widget.detail.id}',
+            number: widget.detail.number?.toString(),
+            albumId: originalTrack?.albumId,
+            albumName: originalTrack?.album,
+            instrumental: goInstrumental,
+          ),
+        );
+      }
       if (!mounted) return;
       // Carregar a nova fonte não deve produzir som em só-slides ou só-TV.
       if (_noAudio || StageSession.instance.audioRoute == PalcoAudioRoute.tv) {
@@ -447,7 +445,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
       _index = 0;
       _lastPosition = Duration.zero;
       _manualSlideUntil = null;
-      MediaSession.setPlaybackState(isPlaying: !_noAudio, positionMs: 0);
       // Minimizar durante o carregamento mantém o mini player coerente.
       // Outra faixa iniciada entretanto não deve ser sobrescrita.
       if (identical(nowPlaying.track, originalTrack)) {
@@ -478,7 +475,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
       await widget.player.setVolume(
         _noAudio || StageSession.instance.audioRoute == PalcoAudioRoute.tv
             ? 0
-            : 1,
+            : hymnVolume.value,
       );
       if (mounted) setState(() => _switchingMode = false);
     }
@@ -694,7 +691,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     _bgUrl!.substring('asset:'.length),
                     fit: BoxFit.cover,
                   )
-                : CachedNetworkImage(
+                : MediaImage(
                     imageUrl: _bgUrl!,
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => const SizedBox.shrink(),
@@ -820,7 +817,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(16),
-                                child: CachedNetworkImage(
+                                child: MediaImage(
                                   imageUrl: widget.albumCoverUrl!,
                                   fit: BoxFit.cover,
                                   width: double.infinity,

@@ -353,9 +353,9 @@
     "interactionSoft": "Suave",
     "interactionMist": "Nevoa",
     "sectionGeneral": "Geral",
-    "languagePortuguese": "Portugues (BR)",
+    "languagePortuguese": "Português (BR)",
     "languageEnglish": "English",
-    "languageSpanish": "Espanol",
+    "languageSpanish": "Español",
     "version": "Versao",
     "privacyPolicy": "Política de Privacidade",
     "languageRussian": "Русский",
@@ -450,7 +450,12 @@
     "dlnaSection": "TVs DLNA (hinos/slides)",
     "palcoSection": "Palco LouvorJA (receiver webOS)",
     "palcoManual": "Conectar Palco manual",
-    "palcoManualHint": "IP da TV onde o receiver já está aberto"
+    "palcoManualHint": "IP da TV onde o receiver já está aberto",
+    "a11yFontSize": "Tamanho da fonte",
+    "a11yBibleFontSize": "Tamanho da fonte da Bíblia",
+    "a11yShadowIntensity": "Intensidade da sombra",
+    "a11yShadowSpread": "Espalhamento da sombra",
+    "a11yBoxOpacity": "Opacidade da caixinha"
   },
   "sync": {
     "sectionTitle": "Sincronização",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "\"{name}\" será apagado do celular.",
     "playError": "Não foi possível tocar este fundo.",
     "unsupported": "Fundos musicais estão disponíveis no app Android e iOS."
+  },
+  "a11y": {
+    "openPlayer": "Abrir player de mídia",
+    "closeVolumeControl": "Fechar controle de volume",
+    "verse": "Versículo",
+    "untitledAlbum": "Sem título"
   }
 }

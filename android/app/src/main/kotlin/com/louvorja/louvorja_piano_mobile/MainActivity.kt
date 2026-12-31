@@ -159,6 +159,15 @@ class MainActivity : FlutterActivity() {
                     MediaSessionController.onNext = {
                         mainHandler().post { mc.invokeMethod("onNext", null) }
                     }
+                    MediaSessionController.onStop = {
+                        mainHandler().post { mc.invokeMethod("onStop", null) }
+                    }
+                    MediaSessionController.onSeek = { ms ->
+                        mainHandler().post { mc.invokeMethod("onSeek", ms) }
+                    }
+                    MediaSessionController.onDismiss = {
+                        mainHandler().post { mc.invokeMethod("onDismiss", null) }
+                    }
                     result.success(null)
                 }
                 "setMetadata" -> {
@@ -167,6 +176,7 @@ class MainActivity : FlutterActivity() {
                         album = call.argument<String>("album") ?: "",
                         artUrl = call.argument<String>("artUrl"),
                         durationMs = call.argument<Number>("durationMs")?.toLong() ?: 0,
+                        labels = call.argument<Map<String, String>>("labels") ?: emptyMap(),
                     )
                     result.success(null)
                 }
@@ -174,29 +184,20 @@ class MainActivity : FlutterActivity() {
                     MediaSessionController.setPlaybackState(
                         playing = call.argument<Boolean>("isPlaying") == true,
                         positionMs = call.argument<Number>("positionMs")?.toLong() ?: 0,
+                        canPrevious = call.argument<Boolean>("canPrevious") == true,
+                        canNext = call.argument<Boolean>("canNext") == true,
+                        canStop = call.argument<Boolean>("canStop") == true,
+                        canSeek = call.argument<Boolean>("canSeek") == true,
+                        remote = call.argument<Boolean>("remote") == true,
                     )
                     result.success(null)
                 }
-                "show" -> {
-                    MediaSessionController.show()
-                    result.success(null)
-                }
                 "startMediaService" -> {
-                    // FGS de mídia: processo vivo em background (One UI
-                    // congela sem isso — FreecessController "BG freezed").
-                    try {
-                        MediaPlaybackService.start(applicationContext)
-                    } catch (e: Exception) {
-                        android.util.Log.e("LouvorPip", "startMediaService falhou", e)
-                    }
+                    MediaPlaybackService.start(applicationContext)
                     result.success(null)
                 }
                 "stopMediaService" -> {
-                    try {
-                        MediaPlaybackService.stop(applicationContext)
-                    } catch (e: Exception) {
-                        android.util.Log.e("LouvorPip", "stopMediaService falhou", e)
-                    }
+                    MediaPlaybackService.stop(applicationContext)
                     result.success(null)
                 }
                 "hide" -> {
@@ -210,6 +211,14 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /// Voltar na tela inicial fecharia o app e o som: com mídia na
+    /// notificação, só minimiza.
+    override fun popSystemNavigator(): Boolean {
+        if (!MediaPlaybackService.active) return super.popSystemNavigator()
+        moveTaskToBack(true)
+        return true
     }
 
     /// PiP: entra ao sair do app enquanto NowPlaying ativo.

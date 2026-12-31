@@ -30,10 +30,14 @@ class StreamCacheService {
     String? number,
     int? albumId,
     String? albumName,
+    bool instrumental = false,
   }) async {
     try {
       // Já baixada: nada a fazer (offline-first resolve no próximo play).
-      final existing = await offline.localPathFor(musicId);
+      final existing = await offline.localPathFor(
+        musicId,
+        instrumental: instrumental,
+      );
       if (existing != null) return false;
 
       final isWifi = wifiCheck != null
@@ -41,7 +45,11 @@ class StreamCacheService {
           : await ConnectivityService().isWifi;
       if (!isWifi) return false;
 
-      await offline.download(musicId: musicId, url: url);
+      await offline.download(
+        musicId: musicId,
+        url: url,
+        instrumental: instrumental,
+      );
       final port = offline;
       if (port is OfflineLibraryPort) {
         await (port as OfflineLibraryPort).saveMetadata(
@@ -50,6 +58,7 @@ class StreamCacheService {
           number: number,
           albumId: albumId,
           albumName: albumName,
+          instrumental: instrumental,
         );
       }
       return true;

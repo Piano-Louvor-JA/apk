@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:louvorja_piano_mobile/core/services/download_url_builder.dart';
 import 'package:louvorja_piano_mobile/core/services/offline_music_port.dart';
 import 'package:louvorja_piano_mobile/core/services/playback_resolver.dart';
+import 'package:louvorja_piano_mobile/core/services/stream_cache_service.dart';
 import 'package:louvorja_piano_mobile/data/repositories/liturgy_catalog_repository.dart';
 import 'package:louvorja_piano_mobile/domain/entities/hymn.dart';
 import 'package:louvorja_piano_mobile/domain/entities/liturgy_item.dart';
@@ -48,9 +51,19 @@ abstract final class LiturgyPlayback {
             : detail.urlMusic) ??
         '';
     if (path.isEmpty) throw StateError('liturgy.parity.audioUnavailable');
+    final source = DownloadUrlBuilder.build(path);
+    unawaited(
+      StreamCacheService(offline: offline).onRemotePlay(
+        musicId: id,
+        url: source,
+        title: detail.title ?? item.name,
+        number: detail.number?.toString(),
+        instrumental: item.musicMode == 'instrumental',
+      ),
+    );
     return LiturgyMusicPlayback(
       detail: detail,
-      source: DownloadUrlBuilder.build(path),
+      source: source,
       isLocal: false,
     );
   }

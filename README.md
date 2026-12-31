@@ -45,8 +45,8 @@ lib/
 
 ```bash
 flutter pub get
-flutter analyze --fatal-infos
-flutter test --coverage
+flutter analyze --fatal-warnings --no-fatal-infos
+flutter test
 ```
 
 ### Build

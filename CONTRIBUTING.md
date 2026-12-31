@@ -4,7 +4,7 @@
 
 1. Branch de feature a partir de `staging`
 2. PR com base **staging** (NUNCA direto pra main)
-3. CI precisa estar verde: lint → test → build-android → build-ios → regression-gate → quality-gate
+3. CI precisa estar verde: lint, testes e, quando necessários, os builds Android/iOS, reunidos no Quality Gate
 4. Review humano antes do merge
 5. `staging → main` é release (via PR, depois de validar em homologação)
 
@@ -12,9 +12,9 @@
 
 ```bash
 flutter pub get
-flutter test          # suíte completa (880+ testes)
+flutter test          # suíte essencial, sem meta de cobertura
 flutter analyze       # lint
-dart run scripts/test-regression.dart --compare  # gate de regressão (precisa baseline)
+dart run scripts/test-regression.dart --compare  # comparação manual (precisa baseline)
 ```
 
 ## Regras

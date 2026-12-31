@@ -1,6 +1,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsFlag;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:louvorja_piano_mobile/domain/entities/album.dart';
@@ -102,6 +103,29 @@ void main() {
 
     expect(find.text('Album X'), findsOneWidget);
     expect(find.text('Album Y'), findsOneWidget);
+  });
+
+  testWidgets('card de álbum expõe Semantics de botão', (tester) async {
+    final bloc = _bloc();
+    bloc.add(HymnsLoadRequested());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider<HymnsBloc>.value(
+          value: bloc,
+          child: HymnsPage(testBloc: bloc),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final handle = tester.ensureSemantics();
+    try {
+      final node = tester.getSemantics(find.text('Album X'));
+      expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+    } finally {
+      handle.dispose();
+    }
   });
 
   testWidgets('HymnsPage mostra erro quando API falha', (tester) async {

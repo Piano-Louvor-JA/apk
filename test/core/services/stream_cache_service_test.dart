@@ -2,13 +2,16 @@ library;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:louvorja_piano_mobile/core/services/hymn_playback.dart';
 import 'package:louvorja_piano_mobile/core/services/offline_music_port.dart';
 import 'package:louvorja_piano_mobile/core/services/stream_cache_service.dart';
+import 'package:louvorja_piano_mobile/domain/entities/hymn.dart';
 
 class _Port implements OfflineMusicPort, OfflineLibraryPort {
   final Set<int> downloaded = {};
   final Map<int, OfflineListedTrack> tracks = {};
   bool failDownload = false;
+  final List<bool> instrumentals = [];
 
   @override
   bool get isSupported => true;
@@ -28,6 +31,7 @@ class _Port implements OfflineMusicPort, OfflineLibraryPort {
   }) async {
     if (failDownload) throw Exception('network');
     downloaded.add(musicId);
+    instrumentals.add(instrumental);
     return '/local/$musicId.mp3';
   }
 
@@ -100,5 +104,45 @@ void main() {
     final svc = StreamCacheService(offline: port, wifiCheck: () async => true);
 
     expect(await svc.onRemotePlay(musicId: 10, url: 'u', title: 'T'), isFalse);
+  });
+
+  test('instrumental é guardado como instrumental, não como cantado', () async {
+    final port = _Port();
+    final svc = StreamCacheService(offline: port, wifiCheck: () async => true);
+
+    await svc.onRemotePlay(
+      musicId: 10,
+      url: 'u',
+      title: 'T',
+      instrumental: true,
+    );
+    expect(port.instrumentals, [true]);
+  });
+
+  test('hino baixado toca do aparelho mesmo sem conseguir o detalhe', () async {
+    final port = _Port()..downloaded.add(10);
+    final playback = await HymnPlayback.resolve(
+      musicId: 10,
+      fetchDetail: () async => throw Exception('sem rede'),
+      fallback: const Hymn(id: 10, title: 'Digno'),
+      offline: port,
+    );
+    expect(playback!.source, '/local/10.mp3');
+    expect(playback.isLocal, isTrue);
+    expect(playback.detail.title, 'Digno');
+  });
+
+  test('hino não baixado toca pela rede e fica no aparelho', () async {
+    final port = _Port();
+    Future<HymnPlaybackSource?> play() => HymnPlayback.resolve(
+      musicId: 10,
+      fetchDetail: () async => const Hymn(id: 10, urlMusic: '/musics/10.mp3'),
+      fallback: const Hymn(id: 10, title: 'Digno'),
+      offline: port,
+      wifiCheck: () async => true,
+    );
+    expect((await play())!.isLocal, isFalse);
+    await pumpEventQueue();
+    expect((await play())!.isLocal, isTrue);
   });
 }

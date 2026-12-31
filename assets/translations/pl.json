@@ -353,7 +353,7 @@
     "interactionSoft": "Łagodny",
     "interactionMist": "Mgła",
     "sectionGeneral": "Ogólne",
-    "languagePortuguese": "Portugalski (BR)",
+    "languagePortuguese": "Português (BR)",
     "languageEnglish": "English",
     "languageSpanish": "Español",
     "version": "Wersja",
@@ -450,7 +450,12 @@
     "dlnaSection": "Telewizory DLNA (pieśni/slajdy)",
     "palcoSection": "Palco LouvorJA (odbiornik webOS)",
     "palcoManual": "Połącz Palco ręcznie",
-    "palcoManualHint": "IP telewizora, na którym odbiornik jest już otwarty"
+    "palcoManualHint": "IP telewizora, na którym odbiornik jest już otwarty",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "Synchronizacja",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "„{name}” zostanie usunięty z telefonu.",
     "playError": "Nie udało się odtworzyć tego podkładu.",
     "unsupported": "Podkłady muzyczne są dostępne w aplikacji na Androida i iOS."
+  },
+  "a11y": {
+    "openPlayer": "Otwórz odtwarzacz multimedialny",
+    "closeVolumeControl": "Zamknij kontrolę głośności",
+    "verse": "Werset",
+    "untitledAlbum": "Bez tytułu"
   }
 }

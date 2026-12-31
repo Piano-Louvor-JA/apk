@@ -1,5 +1,8 @@
 library;
 
+import 'package:louvorja_piano_mobile/core/services/media_state_mirror.dart';
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -15,7 +18,7 @@ import '../../tools/monitor_share_link.dart';
 
 import '../../../../core/services/hymn_audio_player.dart';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:louvorja_piano_mobile/core/services/media_image_cache.dart';
 import '../../../../core/constants/api_config.dart';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -58,10 +61,12 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
     _syncSlides();
     _posSub = widget.player.positionStream.listen(_onPosition);
     projecting.addListener(_onChanged);
+    HymnMediaSource.onStop = _stop;
   }
 
   @override
   void dispose() {
+    if (HymnMediaSource.onStop == _stop) HymnMediaSource.onStop = null;
     _closeVolume();
     _posSub?.cancel();
     projecting.removeListener(_onChanged);
@@ -351,7 +356,7 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
                       fit: BoxFit.cover,
                     )
                   // coverage:ignore-start
-                  : CachedNetworkImage(
+                  : MediaImage(
                       imageUrl: bg,
                       fit: BoxFit.cover,
                       errorWidget: (_, _, _) => const SizedBox.shrink(),
@@ -386,15 +391,16 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
   static const _volumePopupMaxHeight = 380.0;
   static const _volumePopupWidth = 44.0;
   static const _volumePopupTopMargin = 16.0;
-  double _volume = 100;
+  double get _volume => hymnVolume.value * 100;
   double _volumeBeforeMute = 100;
   double _volumePopupHeight = _volumePopupMaxHeight;
   OverlayEntry? _volumeEntry;
 
   Future<void> _setVolume(double v) async {
-    setState(() => _volume = v);
+    hymnVolume.value = v / 100;
+    if (mounted) setState(() {});
     _volumeEntry?.markNeedsBuild();
-    await widget.player.setVolume(v / 100);
+    await widget.player.setVolume(effectiveHymnVolume);
   }
 
   Future<void> _toggleMute() async {
@@ -426,9 +432,14 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
       builder: (_) => Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _closeVolume,
+            child: Semantics(
+              // PG-021 RF-07: área de fechar o popup de volume (C2).
+              label: 'a11y.closeVolumeControl'.tr(),
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _closeVolume,
+              ),
             ),
           ),
           Positioned(
@@ -457,14 +468,11 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
         child: Column(
           children: [
             Expanded(
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: Slider(
-                  key: const Key('miniplayer-volume-popup'),
-                  value: _volume.clamp(0, 100),
-                  max: 100,
-                  onChanged: _setVolume,
-                ),
+              child: VolumeSlider(
+                sliderKey: const Key('miniplayer-volume-popup'),
+                axis: Axis.vertical,
+                value: _volume.round(),
+                onSend: (value) => _setVolume(value.toDouble()),
               ),
             ),
             IconButton(
@@ -520,57 +528,62 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
                 padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
                 child: _preview(theme),
               ),
-            InkWell(
-              key: const Key('miniplayer-tap-area'),
-              onTap: widget.onOpenPlayer,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          track.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (track.album.isNotEmpty)
+            // PG-021 RF-07: botão explícito p/ leitor de tela (C2 player).
+            Semantics(
+              button: true,
+              label: 'a11y.openPlayer'.tr(),
+              child: InkWell(
+                key: const Key('miniplayer-tap-area'),
+                onTap: widget.onOpenPlayer,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            track.album,
+                            track.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  if ((_slides?.slides.isNotEmpty ?? false))
-                    IconButton(
-                      key: const Key('miniplayer-preview-toggle'),
-                      icon: Icon(
-                        _previewOpen
-                            ? TablerIcons.chevronDown
-                            : TablerIcons.chevronUp,
+                          if (track.album.isNotEmpty)
+                            Text(
+                              track.album,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
-                      tooltip: _previewOpen
-                          ? 'Esconder prévia'
-                          : 'Mostrar prévia',
-                      onPressed: () =>
-                          setState(() => _previewOpen = !_previewOpen),
                     ),
-                  IconButton(
-                    key: const Key('miniplayer-expand'),
-                    icon: const Icon(TablerIcons.maximize),
-                    tooltip: 'Tela cheia',
-                    onPressed: widget.onOpenPlayer,
-                  ),
-                ],
+                    if ((_slides?.slides.isNotEmpty ?? false))
+                      IconButton(
+                        key: const Key('miniplayer-preview-toggle'),
+                        icon: Icon(
+                          _previewOpen
+                              ? TablerIcons.chevronDown
+                              : TablerIcons.chevronUp,
+                        ),
+                        tooltip: _previewOpen
+                            ? 'Esconder prévia'
+                            : 'Mostrar prévia',
+                        onPressed: () =>
+                            setState(() => _previewOpen = !_previewOpen),
+                      ),
+                    IconButton(
+                      key: const Key('miniplayer-expand'),
+                      icon: const Icon(TablerIcons.maximize),
+                      tooltip: 'Tela cheia',
+                      onPressed: widget.onOpenPlayer,
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(

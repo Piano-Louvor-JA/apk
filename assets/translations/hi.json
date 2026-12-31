@@ -450,7 +450,12 @@
     "dlnaSection": "DLNA TV (भजन/स्लाइड)",
     "palcoSection": "Palco LouvorJA (webOS रिसीवर)",
     "palcoManual": "Palco से मैन्युअल रूप से कनेक्ट करें",
-    "palcoManualHint": "उस TV का IP जहाँ रिसीवर पहले से खुला है"
+    "palcoManualHint": "उस TV का IP जहाँ रिसीवर पहले से खुला है",
+    "a11yFontSize": "Font size",
+    "a11yBibleFontSize": "Bible font size",
+    "a11yShadowIntensity": "Shadow intensity",
+    "a11yShadowSpread": "Shadow spread",
+    "a11yBoxOpacity": "Box opacity"
   },
   "sync": {
     "sectionTitle": "समक्रमण",
@@ -1008,5 +1013,11 @@
     "deleteUserMessage": "\"{name}\" फ़ोन से हटा दिया जाएगा।",
     "playError": "यह ट्रैक नहीं चल सका।",
     "unsupported": "बैकग्राउंड संगीत Android और iOS ऐप में उपलब्ध है।"
+  },
+  "a11y": {
+    "openPlayer": "मीडिया प्लेयर खोलें",
+    "closeVolumeControl": "वॉल्यूम नियंत्रण बंद करें",
+    "verse": "पद",
+    "untitledAlbum": "बिना शीर्षक"
   }
 }

@@ -107,43 +107,48 @@ Widget _buildTypeChip(
 ) {
   final meta = LiturgyTypeRegistry.metaFor(t);
   final selected = type.value == t;
-  return GestureDetector(
-    onTap: () => _notAvailableYet(ctx, t)
-        ? null
-        : setModalState(() {
-            type.value = t;
-            if (t != LiturgyItemType.music) {
-              selectedMusicId.value = null;
-              selectedMusicLabel.value = '';
-            }
-          }),
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: selected
-            ? meta.color.withValues(alpha: 0.2)
-            : Theme.of(ctx).colorScheme.surfaceContainerHighest,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(8),
-          bottomRight: Radius.circular(8),
-        ),
-        border: selected
-            ? Border.all(color: meta.color, width: 1.5)
-            : Border.all(color: Colors.transparent, width: 1.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(meta.icon, size: 14, color: meta.color),
-          const SizedBox(width: 4),
-          Text(
-            'liturgy.types.${_typeToKey(t)}'.tr(),
-            style: Theme.of(ctx).textTheme.labelSmall?.copyWith(
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            ),
+  // PG-021 RF-07: chip de tipo de item como botão selecionável (C6).
+  return Semantics(
+    button: true,
+    selected: selected,
+    child: GestureDetector(
+      onTap: () => _notAvailableYet(ctx, t)
+          ? null
+          : setModalState(() {
+              type.value = t;
+              if (t != LiturgyItemType.music) {
+                selectedMusicId.value = null;
+                selectedMusicLabel.value = '';
+              }
+            }),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? meta.color.withValues(alpha: 0.2)
+              : Theme.of(ctx).colorScheme.surfaceContainerHighest,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(8),
+            bottomRight: Radius.circular(8),
           ),
-        ],
+          border: selected
+              ? Border.all(color: meta.color, width: 1.5)
+              : Border.all(color: Colors.transparent, width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(meta.icon, size: 14, color: meta.color),
+            const SizedBox(width: 4),
+            Text(
+              'liturgy.types.${_typeToKey(t)}'.tr(),
+              style: Theme.of(ctx).textTheme.labelSmall?.copyWith(
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -369,63 +374,71 @@ void showLiturgyItemDialog(
                               .map((t) {
                                 final meta = LiturgyTypeRegistry.metaFor(t);
                                 final selected = type.value == t;
-                                return GestureDetector(
-                                  onTap: () => _notAvailableYet(ctx, t)
-                                      ? null
-                                      : setModalState(() {
-                                          type.value = t;
-                                          if (t != LiturgyItemType.music) {
-                                            selectedMusicId.value = null;
-                                            selectedMusicLabel.value = '';
-                                          }
-                                        }),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? meta.color.withValues(alpha: 0.2)
-                                          : Theme.of(ctx)
-                                                .colorScheme
-                                                .surfaceContainerHighest,
-                                      borderRadius: const BorderRadius.only(
-                                        topLeft: Radius.circular(8),
-                                        bottomRight: Radius.circular(8),
+                                // PG-021 RF-07: chip de tipo como botão selecionável (C6).
+                                return Semantics(
+                                  button: true,
+                                  selected: selected,
+                                  child: GestureDetector(
+                                    onTap: () => _notAvailableYet(ctx, t)
+                                        ? null
+                                        : setModalState(() {
+                                            type.value = t;
+                                            if (t != LiturgyItemType.music) {
+                                              selectedMusicId.value = null;
+                                              selectedMusicLabel.value = '';
+                                            }
+                                          }),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 150,
                                       ),
-                                      border: selected
-                                          ? Border.all(
-                                              color: meta.color,
-                                              width: 1.5,
-                                            )
-                                          : Border.all(
-                                              color: Colors.transparent,
-                                              width: 1.5,
-                                            ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          meta.icon,
-                                          size: 14,
-                                          color: meta.color,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: selected
+                                            ? meta.color.withValues(alpha: 0.2)
+                                            : Theme.of(ctx)
+                                                  .colorScheme
+                                                  .surfaceContainerHighest,
+                                        borderRadius: const BorderRadius.only(
+                                          topLeft: Radius.circular(8),
+                                          bottomRight: Radius.circular(8),
                                         ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'liturgy.types.${_typeToKey(t)}'.tr(),
-                                          style: Theme.of(ctx)
-                                              .textTheme
-                                              .labelSmall
-                                              ?.copyWith(
-                                                fontWeight: selected
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
+                                        border: selected
+                                            ? Border.all(
+                                                color: meta.color,
+                                                width: 1.5,
+                                              )
+                                            : Border.all(
+                                                color: Colors.transparent,
+                                                width: 1.5,
                                               ),
-                                        ),
-                                      ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            meta.icon,
+                                            size: 14,
+                                            color: meta.color,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            'liturgy.types.${_typeToKey(t)}'
+                                                .tr(),
+                                            style: Theme.of(ctx)
+                                                .textTheme
+                                                .labelSmall
+                                                ?.copyWith(
+                                                  fontWeight: selected
+                                                      ? FontWeight.w700
+                                                      : FontWeight.w500,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 );

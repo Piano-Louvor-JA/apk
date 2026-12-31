@@ -9,11 +9,12 @@ import '../../data/datasources/local/playlist_storage.dart';
 import '../../domain/entities/hymn.dart';
 import '../../presentation/hymns/now_playing_page.dart';
 import '../constants/api_config.dart';
-import 'download_url_builder.dart';
 import 'hymn_audio_player.dart';
 import 'hymn_catalog_access.dart';
+import 'hymn_playback.dart';
 import 'hymn_player_adapter.dart';
 import 'now_playing.dart';
+import 'offline_music_service.dart';
 
 /// Toca uma playlist inteira (em ordem ou aleatória), como o desktop:
 /// ao terminar um hino passa para o próximo; a tela "Tocando agora"
@@ -22,6 +23,7 @@ class PlaylistPlayer {
   PlaylistPlayer._();
   static final instance = PlaylistPlayer._();
 
+  final _offline = OfflineMusicService();
   List<PlaylistItem> _queue = const [];
   int _index = -1;
   String _language = 'pt';
@@ -109,21 +111,27 @@ class PlaylistPlayer {
 
   Future<void> _playCurrent({required bool openPage}) async {
     final item = _queue[_index];
-    final Hymn detail;
+    final HymnPlaybackSource? playback;
     try {
-      final repo = await HymnCatalogAccess.repository(_language);
-      detail = await repo.getHymnDetails(item.musicId);
+      playback = await HymnPlayback.resolve(
+        musicId: item.musicId,
+        fetchDetail: () async => (await HymnCatalogAccess.repository(
+          _language,
+        )).getHymnDetails(item.musicId),
+        fallback: Hymn(id: item.musicId, title: item.title),
+        offline: _offline,
+        albumId: item.albumId,
+      );
     } catch (_) {
       // Hino indisponível (sem rede e não baixado): pula para o próximo.
       unawaited(_advance());
       return;
     }
-    final url = detail.urlMusic ?? '';
-    if (url.isEmpty) {
+    if (playback == null) {
       unawaited(_advance());
       return;
     }
-    final source = DownloadUrlBuilder.build(url);
+    final (:detail, :source, :isLocal) = playback;
     final player = HymnAudioPlayer.instance;
     nowPlaying.start(
       hymnId: item.musicId,
@@ -133,6 +141,7 @@ class PlaylistPlayer {
       durationMs: detail.durationMs,
       detail: detail,
       audioSource: source,
+      audioIsLocal: isLocal,
     );
     await player.playUrl(source);
 
