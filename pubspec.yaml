@@ -57,6 +57,8 @@ dependencies:
 
   # Media
   cached_network_image: ^4.1.2
+  flutter_cache_manager: ^3.5.0
+  file: ^7.0.1
 
   # Code generation (runtime annotations)
   freezed_annotation: ^3.0.0

@@ -337,6 +337,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage>
             number: hymn.number?.toString(),
             albumId: widget.albumId,
             albumName: hymnCatalogProvider.albumNameById(widget.albumId),
+            instrumental: instrumental,
           ),
         );
       }
@@ -431,6 +432,19 @@ class _AlbumDetailPageState extends State<AlbumDetailPage>
         return;
       }
       final source = local ?? DownloadUrlBuilder.build(relativeUrl!);
+      if (local == null) {
+        unawaited(
+          StreamCacheService(offline: _offline).onRemotePlay(
+            musicId: hymn.id,
+            url: source,
+            title: hymn.title ?? 'Hino #${hymn.id}',
+            number: hymn.number?.toString(),
+            albumId: widget.albumId,
+            albumName: hymnCatalogProvider.albumNameById(widget.albumId),
+            instrumental: instrumental,
+          ),
+        );
+      }
 
       // Detail completo (lyricRaw) pro reabrir via mini player —
       // hymn do catálogo não tem letra (bug 2026-08-21).

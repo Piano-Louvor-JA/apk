@@ -5,7 +5,7 @@ import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:louvorja_piano_mobile/core/utils/media_image_url.dart';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:louvorja_piano_mobile/core/services/media_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -16,6 +16,7 @@ import 'package:louvorja_piano_mobile/core/services/download_url_builder.dart';
 import '../../core/services/offline_music_port.dart';
 import '../../core/services/offline_music_service.dart';
 import '../../core/services/playback_resolver.dart';
+import '../../core/services/stream_cache_service.dart';
 import 'package:louvorja_piano_mobile/presentation/custom/save_to_collection_sheet.dart';
 
 import '../../core/services/now_playing.dart';
@@ -418,6 +419,19 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           : widget.detail.urlMusic;
       if (local == null && (relative == null || relative.isEmpty)) return;
       final source = local ?? DownloadUrlBuilder.build(relative!);
+      if (local == null) {
+        unawaited(
+          StreamCacheService(offline: _offline).onRemotePlay(
+            musicId: widget.detail.id,
+            url: source,
+            title: widget.detail.title ?? 'Hino #${widget.detail.id}',
+            number: widget.detail.number?.toString(),
+            albumId: originalTrack?.albumId,
+            albumName: originalTrack?.album,
+            instrumental: goInstrumental,
+          ),
+        );
+      }
       if (!mounted) return;
       // Carregar a nova fonte não deve produzir som em só-slides ou só-TV.
       if (_noAudio || StageSession.instance.audioRoute == PalcoAudioRoute.tv) {
@@ -677,7 +691,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     _bgUrl!.substring('asset:'.length),
                     fit: BoxFit.cover,
                   )
-                : CachedNetworkImage(
+                : MediaImage(
                     imageUrl: _bgUrl!,
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => const SizedBox.shrink(),
@@ -803,7 +817,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(16),
-                                child: CachedNetworkImage(
+                                child: MediaImage(
                                   imageUrl: widget.albumCoverUrl!,
                                   fit: BoxFit.cover,
                                   width: double.infinity,

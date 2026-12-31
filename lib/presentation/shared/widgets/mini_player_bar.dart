@@ -18,7 +18,7 @@ import '../../tools/monitor_share_link.dart';
 
 import '../../../../core/services/hymn_audio_player.dart';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:louvorja_piano_mobile/core/services/media_image_cache.dart';
 import '../../../../core/constants/api_config.dart';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -356,7 +356,7 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
                       fit: BoxFit.cover,
                     )
                   // coverage:ignore-start
-                  : CachedNetworkImage(
+                  : MediaImage(
                       imageUrl: bg,
                       fit: BoxFit.cover,
                       errorWidget: (_, _, _) => const SizedBox.shrink(),

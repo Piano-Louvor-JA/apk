@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:louvorja_piano_mobile/core/services/media_image_cache.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -576,7 +576,7 @@ class _ItemCover extends StatelessWidget {
             errorBuilder: (_, _, _) => placeholder,
           )
         // coverage:ignore-start
-        : CachedNetworkImage(
+        : MediaImage(
             imageUrl: DownloadUrlBuilder.build(cover),
             width: size,
             height: size,

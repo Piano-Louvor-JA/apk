@@ -76,28 +76,32 @@ class MusicOfflineRepository {
   final Directory _root;
 
   /// Índice v2: chave -> {path, ...meta} OU string path (v1, legado).
-  Map<String, dynamic>? _index;
+  Future<Map<String, dynamic>>? _index;
+
+  /// Downloads em andamento: tocar de novo o mesmo hino espera o primeiro.
+  final _downloads = <String, Future<String>>{};
 
   MusicOfflineRepository(this._dio, String rootPath)
     : _root = Directory(rootPath);
 
   File get _indexFile => File('${_root.path}/$_indexName');
 
-  Future<Map<String, dynamic>> _loadIndex() async {
-    if (_index != null) return _index!;
+  Future<Map<String, dynamic>> _loadIndex() => _index ??= _readIndex();
+
+  Future<Map<String, dynamic>> _readIndex() async {
     try {
-      if (!await _indexFile.exists()) return _index = {};
-      final decoded =
-          jsonDecode(await _indexFile.readAsString()) as Map<String, dynamic>;
-      return _index = decoded;
+      if (!await _indexFile.exists()) return {};
+      return jsonDecode(await _indexFile.readAsString())
+          as Map<String, dynamic>;
     } catch (_) {
-      return _index = {};
+      return {};
     }
   }
 
   Future<void> _persistIndex() async {
     await _root.create(recursive: true);
-    await _indexFile.writeAsString(jsonEncode(_index));
+    final index = await _loadIndex();
+    await _indexFile.writeAsString(jsonEncode(index));
   }
 
   String? _pathOf(String key, dynamic entry) {
@@ -129,6 +133,26 @@ class MusicOfflineRepository {
     required int musicId,
     required String url,
     bool instrumental = false,
+    OfflineTrackMeta? metadata,
+    ProgressCallback? onReceiveProgress,
+  }) {
+    final key = _key(musicId, instrumental);
+    return _downloads[key] ??= _download(
+      musicId: musicId,
+      url: url,
+      instrumental: instrumental,
+      metadata: metadata,
+      onReceiveProgress: onReceiveProgress,
+    ).whenComplete(() {
+      // Sem devolver o Future removido: ele esperaria por si mesmo.
+      _downloads.remove(key);
+    });
+  }
+
+  Future<String> _download({
+    required int musicId,
+    required String url,
+    required bool instrumental,
     OfflineTrackMeta? metadata,
     ProgressCallback? onReceiveProgress,
   }) async {
