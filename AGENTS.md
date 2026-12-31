@@ -32,20 +32,11 @@
 2. **TDD é obrigatório.** Escreva o teste ANTES da implementação.
    Red → Green → Refactor. Sem exceções.
 
-3. **Qualidade de teste completa.** Nas PRs com base **staging** e nos pushes
-   para **staging**, a cobertura de **linhas** deve ser de pelo menos **50%**.
-   Nos demais destinos,
-   o CI usa o **ratchet** de `scripts/coverage_ratchet.py`: a cobertura não pode
-   cair abaixo de `.coverage-baseline` (ou 55,46% quando o arquivo não existe).
-   O job de testes também executa `scripts/coverage-ratchet.dart`, com baseline
-   em `scripts/coverage-baseline.txt` e tolerância de 0,5 ponto percentual
-   quando o baseline é menor que 100%. O piso de staging vale para ambos.
-   As regras executadas estão em `.github/workflows/ci.yml`. O CI atual mede
-   linhas; não executa gate de mutation testing. Camadas de teste conforme o
-   comportamento afetado: **unitários** (TDD, `bloc_test`, `mocktail`),
-   **golden tests** para mudanças visuais, **integração** (persistência, sync
-   offline, API) e **E2E** nas jornadas afetadas. Todo bug fix vem com o teste
-   que reproduz o bug.
+3. **Suíte essencial, sem meta de cobertura.** Todo bug fix vem com o teste que
+   reproduz o bug. Fora isso, crie teste para o que protege o usuário: Bíblia,
+   traduções, offline e downloads, player e letra, liturgia, sincronização,
+   palco, controle remoto, login e atualização. Não crie teste para subir
+   percentual nem só para conferir aparência de tela.
 
 4. **Análise sem erros ou warnings bloqueantes.** Use
    `flutter analyze --fatal-warnings --no-fatal-infos`, como o CI.
@@ -227,7 +218,7 @@ class HymnRepositoryImpl implements HymnRepository {
 6. RODAR teste → GREEN (deve passar)
 7. RODAR flutter analyze → sem warnings
 8. REFACTOR se necessário
-9. VERIFICAR cobertura conforme o destino: staging >= 50% de linhas; demais = ratchet
+9. CONFERIR se o bug ou o comportamento essencial ficou coberto
 10. COMMIT: `tipo(escopo): task X.Y - descrição`
 ```
 
@@ -240,11 +231,8 @@ dart run build_runner build --delete-conflicting-outputs
 # Analisar
 flutter analyze --fatal-warnings --no-fatal-infos
 
-# Testar com coverage
-flutter test --coverage
-
-# Ver coverage
-genhtml coverage/lcov.info -o coverage/html && open coverage/html/index.html
+# Testar
+flutter test
 
 # Rodar em modo debug
 flutter run --debug
@@ -264,30 +252,17 @@ A configuração real fica em [.github/workflows/ci.yml](.github/workflows/ci.ym
 e [.github/workflows/security.yml](.github/workflows/security.yml).
 
 - **Lint:** `flutter analyze --fatal-warnings --no-fatal-infos`.
-- **Test + Coverage Ratchet:** `flutter test --coverage` e
-  `dart scripts/coverage-ratchet.dart`, com o mesmo seletor de piso por destino.
-- **Coverage (ratchet):** `flutter test --coverage` e
-  `python3 scripts/coverage_ratchet.py`. O workflow define `COVERAGE_MIN=50`
-  quando o evento é `pull_request` com base real `staging`, ou `push`
-  para a ref exata `refs/heads/staging`. Nos demais destinos, inclusive main
-  e tags, preserva o ratchet do baseline.
-- **Build Android** e **Build iOS:** builds debug; iOS sem codesign.
-- **Regression Gate:** compara a PR com staging; só executa em pull request.
-- **Quality Gate:** exige lint, testes e ambos os builds aprovados;
-  regressão com resultado failure também bloqueia.
-- **Segurança:** OSV, Gitleaks e análise; preserve as checagens existentes.
+- **Test:** `flutter test`, dividido em 3 partes que rodam ao mesmo tempo.
+- **Build Android** e **Build iOS:** builds debug; iOS sem codesign. Rodam
+  sempre em push e em PR para `main`. Em PR para `staging`, só quando a PR mexe
+  em `android/`, `ios/`, `assets/`, `pubspec.yaml`, `pubspec.lock` ou no `ci.yml`.
+- **Quality Gate:** exige lint, todas as partes dos testes e os builds, quando
+  necessários.
+- **Segurança:** OSV e Gitleaks; preserve as checagens existentes.
 
-O job de cobertura deve passar mesmo sendo separado do Quality Gate.
-Para verificar localmente o piso de uma PR com base staging:
-
-```bash
-flutter test --coverage
-COVERAGE_MIN=50 python3 scripts/coverage_ratchet.py
-COVERAGE_MIN=50 dart scripts/coverage-ratchet.dart
-```
-
-Nos demais destinos, execute ambos os scripts sem `COVERAGE_MIN`. Não use o piso de
-staging para validar promoção para main ou publicação.
+Não há meta de cobertura nem comparação de regressão no CI. A comparação continua
+como comando manual: `dart run scripts/test-regression.dart --baseline` em
+`staging` e `--compare` na branch.
 
 ### Branch Strategy
 
@@ -309,10 +284,8 @@ staging para validar promoção para main ou publicação.
 ### Checklist
 - [ ] Testes escritos antes da implementação (TDD)
 - [ ] `flutter analyze` sem warnings
-- [ ] Cobertura validada: PR para staging >= 50% de linhas; demais destinos = ratchet
 - [ ] Testes de integração nos fluxos tocados
 - [ ] E2E na jornada do usuário (quando aplicável)
-- [ ] Widget teste em light e dark mode
 - [ ] Acessibilidade (Semantics labels)
 - [ ] Offline-first (funciona sem internet)
 - [ ] Preparada para decisão humana de merge, conforme as regras atuais da base

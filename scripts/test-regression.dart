@@ -1,6 +1,6 @@
 #!/usr/bin/env dart
 /**
- * Regression Gate — pianolouvorja/mobile (Flutter)
+ * Comparação de regressão (manual, fora do CI) — apk (Flutter)
  * Baseline: flutter test + flutter analyze
  * Build (apk/ios) fica nos jobs build-android/build-ios do CI
  * Uso:
@@ -37,7 +37,11 @@ void main(List<String> args) {
     final cur = collectResults();
     final failures = <String>[];
 
-    if (cur['tests']['passed'] < base['tests']['passed'] || cur['tests']['failed'] > base['tests']['failed']) {
+    if (cur['tests']['passed'] < base['tests']['passed']) {
+      // Remover teste obsoleto é permitido; só avisa.
+      print('⚠️  Menos testes que a baseline: ${base['tests']['passed']} → ${cur['tests']['passed']}');
+    }
+    if (cur['tests']['passed'] == 0 || cur['tests']['failed'] > base['tests']['failed']) {
       failures.add('TESTS: baseline passed=${base['tests']['passed']} failed=${base['tests']['failed']} → atual passed=${cur['tests']['passed']} failed=${cur['tests']['failed']}');
     }
     if (base['analyze']['ok'] == true && cur['analyze']['ok'] != true) {

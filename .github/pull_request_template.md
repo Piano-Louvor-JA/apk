@@ -14,7 +14,6 @@
 - [ ] `flutter analyze` sem erros
 - [ ] `flutter test` verde
 - [ ] Builds (Android/iOS) ok
-- [ ] Regression gate ok
 
 ## Risco / rollback
 
