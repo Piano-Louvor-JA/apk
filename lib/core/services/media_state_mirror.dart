@@ -1,188 +1,200 @@
-// SPEC media-service (apk#132 follow-up): espelho de estado player → sessão.
+// Hinos na notificação de mídia (SPEC media-service, apk#132).
 //
-// O sistema (notificação MediaStyle, lock screen, barra PiP) alimenta-se
-// da MediaSession. Antes deste espelho, a sessão só atualizava quando o
-// botão DENTRO da NowPlayingPage era tocado — o player real nunca
-// reportava estado, então a barra nativa mostrava PLAY com áudio tocando
-// e nenhum controle nativo tinha efeito (evidência A15 15:57:
-// dispatchAction hasPlayCb=true + dumpsys state=PAUSED com áudio audível).
-//
-// Padrão YouTube/Spotify: player → MediaSession → sistema alimenta
-// notificação + lock screen + PiP do MESMO estado.
-//
-// Evento do player (fonte da verdade) → canal `app.louvorja/media`.
-// Metadata vem do NowPlayingNotifier (já centraliza faixa atual).
-library;
-
+// O player é a fonte da verdade: notificação, tela de bloqueio e PiP leem o
+// mesmo estado. Os controles agem direto no singleton, sem depender da página
+// viva — ela pode ter sido fechada com a música tocando.
 import 'dart:async';
 
-import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:louvorja_piano_mobile/core/constants/api_config.dart';
+import 'package:louvorja_piano_mobile/core/utils/media_image_url.dart';
 
-import 'hymn_audio_player.dart';
 import 'dlna/stage_session.dart';
-import 'media_session.dart';
+import 'hymn_audio_player.dart';
+import 'hymn_volume.dart';
+import 'media_notification.dart';
 import 'now_playing.dart';
+import 'playlist_player.dart';
 
-abstract final class MediaStateMirror {
-  static const _ch = MethodChannel('app.louvorja/media');
-  static StreamSubscription<bool>? _playingSub;
-  static StreamSubscription<Duration>? _posSub;
-  static StreamSubscription<void>? _completeSub;
-  static bool _started = false;
-  static bool _lastPlaying = false;
-  static DateTime? _lastPosSent;
-  static HymnAudioPlayer? _player;
-  static Duration? _lastSeenPosition;
+/// Controles da página do hino enquanto ela está aberta: anterior/próxima
+/// trocam o slide e tocar/pausar respeita o modo da página.
+class HymnPageControls {
+  const HymnPageControls({
+    required this.playPause,
+    required this.previous,
+    required this.next,
+  });
 
-  static bool get isRunning => _started;
+  final void Function(bool play) playPause;
+  final VoidCallback previous;
+  final VoidCallback next;
+}
 
-  /// Idempotente — chamar uma vez no bootstrap do app.
-  static void start({HymnAudioPlayer? player}) {
-    if (_started) return;
-    _started = true;
-    final p = player ?? HymnAudioPlayer.instance;
-    _lastPlaying = p.isPlaying;
+class HymnMediaSource extends MediaSource {
+  HymnMediaSource({HymnAudioPlayer? player})
+    : _player = player ?? HymnAudioPlayer.instance;
 
-    // Autossuficiente: garante o canal nativo vivo (a página também chama,
-    // mas o init é idempotente — receiver/sessão nasce uma única vez).
-    MediaSession.init();
+  static const _skip = Duration(seconds: 15);
 
-    _player = p;
-    installGlobalHandlers();
+  /// Página do hino aberta (null = controles globais).
+  static HymnPageControls? page;
 
-    // Estado PLAY/PAUSE: fonte da verdade é o evento do player.
-    _playingSub = p.playingStream.listen((playing) {
-      _lastPlaying = playing;
-      // setPlaybackState já publica a notificação (postNotification no
-      // nativo): tocando → notificação aparece; pausado → atualiza ícone.
-      MediaSession.setPlaybackState(isPlaying: playing, positionMs: 0);
-      // FGS de mídia (solução definitiva): One UI congela o processo em
-      // background sem serviço foreground — Dart para e nenhum controle
-      // executa (FreecessController "BG freezed", A15 22:26).
-      if (playing) {
-        _ch.invokeMethod<void>('startMediaService').catchError((_) {});
-      } else {
-        _ch.invokeMethod<void>('stopMediaService').catchError((_) {});
-      }
-    });
+  /// Parar do miniplayer, que também encerra a projeção.
+  static Future<void> Function()? onStop;
 
-    // Posição: progresso da notificação/lock screen. THROTTLE 1s (23:22:
-    // sem throttle eram ~9 notify/s — o sistema derrubava com "rate limit
-    // exceeded" e a notificação ficava dessincronizada). O CACHE da última
-    // posição atualiza a TODO tick (±15s usa; não pode ser engolido pelo
-    // throttle — bug prev/next 07:25).
-    _posSub = p.positionStream.listen((pos) {
-      _lastSeenPosition = pos;
-      final now = DateTime.now();
-      if (_lastPosSent != null &&
-          now.difference(_lastPosSent!) < const Duration(seconds: 1)) {
-        return;
-      }
-      _lastPosSent = now;
-      MediaSession.setPlaybackState(
-        isPlaying: _lastPlaying,
-        positionMs: pos.inMilliseconds,
-      );
-    });
+  final HymnAudioPlayer _player;
+  final _subs = <StreamSubscription<void>>[];
+  VoidCallback? _onChange;
+  NowPlayingTrack? _track;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
+  bool _playing = false;
 
-    // Faixa terminou → sessão pausada (senão notificação fica "tocando").
-    _completeSub = p.completionStream.listen((_) {
-      _lastPlaying = false;
-      MediaSession.setPlaybackState(isPlaying: false, positionMs: 0);
-    });
-
-    // Metadados: faixa atual (título/álbum/capa/duração) → notificação.
-    nowPlaying.addListener(_onNowPlayingChanged);
-    _onNowPlayingChanged();
+  @override
+  void attach(VoidCallback onChange) {
+    _onChange = onChange;
+    _playing = _player.isPlaying;
+    _track = nowPlaying.track;
+    _subs.addAll([
+      _player.playingStream.listen((playing) {
+        _playing = playing;
+        onChange();
+      }),
+      _player.positionStream.listen((position) {
+        _position = position;
+        onChange();
+      }),
+      _player.durationStream.listen((duration) {
+        _duration = duration;
+        onChange();
+      }),
+      _player.completionStream.listen((_) {
+        _playing = false;
+        _position = Duration.zero;
+        onChange();
+      }),
+    ]);
+    nowPlaying.addListener(_trackChanged);
   }
 
-  /// CONTROLES GLOBAIS (23:22 — o onPlayPause da página era null após o
-  /// dispose dela em PiP: o toque chegava e NINGUÉM pausava). O espelho
-  /// responde direto no singleton, sem depender de página viva.
-  ///
-  /// A NowPlayingPage sobrepõe estes callbacks enquanto está montada
-  /// (prev/next trocam slide) e chama este método no dispose para
-  /// devolvê-los ao espelho. Sem [start], não faz nada.
-  static void installGlobalHandlers() {
-    final p = _player;
-    if (!_started || p == null) return;
-    MediaSession.onPlayPause = (play) {
-      debugPrint('LouvorPip(mirror): onPlayPause play=$play');
-      if (play) {
-        unawaited(_resume(p));
-      } else {
-        p.pause();
-        StageSession.instance.pauseHymnAudio();
-      }
-    };
-    MediaSession.onPrev = () async {
-      debugPrint('LouvorPip(mirror): onPrev');
-      await _seekBy(p, -15);
-    };
-    MediaSession.onNext = () async {
-      debugPrint('LouvorPip(mirror): onNext');
-      await _seekBy(p, 15);
-    };
+  @override
+  void detach() {
+    for (final sub in _subs) {
+      sub.cancel();
+    }
+    _subs.clear();
+    nowPlaying.removeListener(_trackChanged);
+    _onChange = null;
+  }
+
+  void _trackChanged() {
+    final track = nowPlaying.track;
+    if (track?.hymnId != _track?.hymnId ||
+        track?.audioSource != _track?.audioSource) {
+      _position = Duration.zero;
+      _duration = Duration.zero;
+    }
+    _track = track;
+    _onChange?.call();
+  }
+
+  /// Sem faixa, o player pode estar com a Liturgia: não é um hino.
+  @override
+  MediaInfo? get info {
+    final track = _track;
+    if (track == null) return null;
+    final queue = PlaylistPlayer.instance;
+    final inQueue = page == null && queue.active;
+    return MediaInfo(
+      title: track.title,
+      origin: track.album,
+      artUrl: _artUrl(track.detail?.imageUrl ?? track.albumCoverUrl),
+      playing: _playing,
+      position: _position,
+      duration: _duration > Duration.zero
+          ? _duration
+          : Duration(milliseconds: track.durationMs ?? 0),
+      canPrevious: !inQueue || queue.canPrevious,
+      canNext: !inQueue || queue.canNext,
+      canSeek: true,
+    );
+  }
+
+  static String? _artUrl(String? raw) =>
+      raw == null || raw.isEmpty || raw.startsWith('asset:')
+      ? null
+      : MediaImageUrl.resolve(raw, ApiConfig.urlFiles);
+
+  @override
+  void play() {
+    final controls = page;
+    if (controls != null) return controls.playPause(true);
+    unawaited(_resume());
+  }
+
+  @override
+  void pause() {
+    final controls = page;
+    if (controls != null) return controls.playPause(false);
+    unawaited(_player.pause());
+    StageSession.instance.pauseHymnAudio();
   }
 
   /// Retoma como o botão da tela (#125): sem recarregar a faixa e mudo no
   /// celular quando o Palco toca o áudio na TV.
-  static Future<void> _resume(HymnAudioPlayer p) async {
-    final stage = StageSession.instance;
+  Future<void> _resume() async {
     try {
-      await p.setVolume(
-        effectiveHymnVolume,
-      );
-      await p.resume();
-      stage.resumeHymnAudio();
+      await _player.setVolume(effectiveHymnVolume);
+      await _player.resume();
+      StageSession.instance.resumeHymnAudio();
     } catch (e) {
-      debugPrint('LouvorPip(mirror): resume falhou: $e');
+      debugPrint('MediaNotification: retomar o hino falhou: $e');
     }
   }
 
-  static void _onNowPlayingChanged() {
-    final t = nowPlaying.track;
-    if (t == null) return;
-    MediaSession.setMetadata(
-      title: t.title,
-      album: t.album,
-      artUrl: t.albumCoverUrl,
-      durationMs: t.durationMs ?? 0,
-    );
+  @override
+  void stop() {
+    final miniPlayerStop = onStop;
+    if (miniPlayerStop != null) {
+      unawaited(miniPlayerStop());
+      return;
+    }
+    unawaited(_player.stop());
+    nowPlaying.stop();
+    StageSession.instance.stopHymnAudio();
   }
 
-  /// ±[seconds] no player global (±15s da notificação/lock/PiP).
-  ///
-  /// 07:25: `await for (positionStream.take(1))` PENDENVA eternamente quando
-  /// pausado/buffering (o stream só emite tocando) — prev/next chegavam ao
-  /// Dart e o seek nunca rodava. Usa a ÚLTIMA posição já vista pelo
-  /// espelho (o listener de posição roda o tempo todo) — sem esperar stream.
-  static Future<void> _seekBy(HymnAudioPlayer p, int seconds) async {
-    try {
-      final pos = _lastSeenPosition ?? Duration.zero;
-      var target = pos + Duration(seconds: seconds);
-      if (target < Duration.zero) target = Duration.zero;
-      await p.seek(target);
-      _lastSeenPosition = target;
-    } catch (e) {
-      debugPrint('LouvorPip(mirror): seek falhou: $e');
+  @override
+  void previous() => _step(
+    page: page?.previous,
+    queue: PlaylistPlayer.instance.previous,
+    skip: -_skip,
+  );
+
+  @override
+  void next() =>
+      _step(page: page?.next, queue: PlaylistPlayer.instance.next, skip: _skip);
+
+  /// Slide com a página aberta, faixa na playlist, senão ±15 s.
+  void _step({
+    required VoidCallback? page,
+    required Future<void> Function() queue,
+    required Duration skip,
+  }) {
+    if (page != null) return page();
+    if (PlaylistPlayer.instance.active) {
+      unawaited(queue());
+    } else {
+      seek(_position + skip);
     }
   }
 
-  static void stop() {
-    _playingSub?.cancel();
-    _posSub?.cancel();
-    _completeSub?.cancel();
-    nowPlaying.removeListener(_onNowPlayingChanged);
-    MediaSession.onPlayPause = null;
-    MediaSession.onPrev = null;
-    MediaSession.onNext = null;
-    _playingSub = null;
-    _posSub = null;
-    _completeSub = null;
-    _player = null;
-    _started = false;
+  @override
+  void seek(Duration position) {
+    final target = position < Duration.zero ? Duration.zero : position;
+    _position = target;
+    unawaited(_player.seek(target));
+    StageSession.instance.seekHymnAudio(target);
+    _onChange?.call();
   }
 }

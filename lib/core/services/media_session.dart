@@ -5,7 +5,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Controles de mídia nativos (notificação, lock screen, PiP).
+/// Canal com os controles de mídia do sistema (notificação, tela de bloqueio,
+/// PiP). Quem decide o que mostrar é o `MediaNotification`.
 ///
 /// Android: MediaSessionCompat + NotificationCompat.MediaStyle.
 /// Web/iOS: falha silenciosa (sem equivalente neste canal).
@@ -17,6 +18,11 @@ abstract final class MediaSession {
   static void Function(bool play)? onPlayPause;
   static void Function()? onPrev;
   static void Function()? onNext;
+  static void Function()? onStop;
+  static void Function(Duration position)? onSeek;
+
+  /// Notificação pausada dispensada com o dedo.
+  static void Function()? onDismiss;
 
   static Future<void> init() async {
     _ch.setMethodCallHandler(_handle);
@@ -28,49 +34,51 @@ abstract final class MediaSession {
     }
   }
 
+  static Future<void> _send(String method, [Map<String, Object?>? args]) async {
+    if (!_active) return;
+    try {
+      await _ch.invokeMethod<void>(method, args);
+    } catch (_) {}
+  }
+
   static Future<void> setMetadata({
     required String title,
     required String album,
     String? artUrl,
     int durationMs = 0,
-  }) async {
-    if (!_active) return;
-    try {
-      await _ch.invokeMethod<void>('setMetadata', {
-        'title': title,
-        'album': album,
-        'artUrl': artUrl,
-        'durationMs': durationMs,
-      });
-    } catch (_) {}
-  }
+    Map<String, String> labels = const {},
+  }) => _send('setMetadata', {
+    'title': title,
+    'album': album,
+    'artUrl': artUrl,
+    'durationMs': durationMs,
+    'labels': labels,
+  });
 
   static Future<void> setPlaybackState({
     required bool isPlaying,
     int positionMs = 0,
-  }) async {
-    if (!_active) return;
-    try {
-      await _ch.invokeMethod<void>('setPlaybackState', {
-        'isPlaying': isPlaying,
-        'positionMs': positionMs,
-      });
-    } catch (_) {}
-  }
+    bool canPrevious = true,
+    bool canNext = true,
+    bool canStop = true,
+    bool canSeek = true,
+    bool remote = false,
+  }) => _send('setPlaybackState', {
+    'isPlaying': isPlaying,
+    'positionMs': positionMs,
+    'canPrevious': canPrevious,
+    'canNext': canNext,
+    'canStop': canStop,
+    'canSeek': canSeek,
+    'remote': remote,
+  });
 
-  static Future<void> show() async {
-    if (!_active) return;
-    try {
-      await _ch.invokeMethod<void>('show');
-    } catch (_) {}
-  }
+  /// Serviço que mantém o app vivo em segundo plano: sem ele, alguns
+  /// aparelhos congelam o processo e nenhum botão responde.
+  static Future<void> startService() => _send('startMediaService');
+  static Future<void> stopService() => _send('stopMediaService');
 
-  static Future<void> hide() async {
-    if (!_active) return;
-    try {
-      await _ch.invokeMethod<void>('hide');
-    } catch (_) {}
-  }
+  static Future<void> hide() => _send('hide');
 
   static Future<void> release() async {
     try {
@@ -81,7 +89,7 @@ abstract final class MediaSession {
   }
 
   static Future<dynamic> _handle(MethodCall call) async {
-    debugPrint('LouvorPip(dart): _handle ${call.method} args=${call.arguments}');
+    debugPrint('MediaSession: ${call.method} ${call.arguments ?? ''}');
     switch (call.method) {
       case 'onPlayPause':
         onPlayPause?.call(call.arguments as bool? ?? true);
@@ -89,6 +97,14 @@ abstract final class MediaSession {
         onPrev?.call();
       case 'onNext':
         onNext?.call();
+      case 'onStop':
+        onStop?.call();
+      case 'onSeek':
+        onSeek?.call(
+          Duration(milliseconds: (call.arguments as num? ?? 0).toInt()),
+        );
+      case 'onDismiss':
+        onDismiss?.call();
     }
   }
 }
