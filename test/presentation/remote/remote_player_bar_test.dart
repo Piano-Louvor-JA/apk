@@ -179,6 +179,27 @@ void main() {
       expect(sent.single.volume, 0);
     });
 
+    testWidgets('o volume já muda durante o arraste, antes de soltar', (
+      tester,
+    ) async {
+      await pump(tester, _state());
+      await open(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(popup)),
+      );
+      for (var i = 0; i < 15; i++) {
+        await gesture.moveBy(const Offset(0, 6));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+
+      final volumes = sent.map((c) => c.volume!).toList();
+      expect(volumes.length, greaterThan(3));
+      expect(volumes.last, lessThan(volumes.first));
+      await gesture.up();
+      await tester.pump();
+    });
+
     testWidgets('tocar fora fecha a barra', (tester) async {
       await pump(tester, _state());
       await open(tester);

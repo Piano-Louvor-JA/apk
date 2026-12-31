@@ -16,6 +16,7 @@ library;
 
 import 'dart:async';
 
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -23,7 +24,6 @@ import 'hymn_audio_player.dart';
 import 'dlna/stage_session.dart';
 import 'media_session.dart';
 import 'now_playing.dart';
-import 'palco/palco_controller.dart' show PalcoAudioRoute;
 
 abstract final class MediaStateMirror {
   static const _ch = MethodChannel('app.louvorja/media');
@@ -133,7 +133,7 @@ abstract final class MediaStateMirror {
     final stage = StageSession.instance;
     try {
       await p.setVolume(
-        stage.isPalcoMode && stage.audioRoute == PalcoAudioRoute.tv ? 0 : 1,
+        effectiveHymnVolume,
       );
       await p.resume();
       stage.resumeHymnAudio();

@@ -1,5 +1,7 @@
 library;
 
+import 'package:louvorja_piano_mobile/core/services/hymn_volume.dart';
+import 'package:louvorja_piano_mobile/presentation/shared/widgets/volume_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -386,15 +388,16 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
   static const _volumePopupMaxHeight = 380.0;
   static const _volumePopupWidth = 44.0;
   static const _volumePopupTopMargin = 16.0;
-  double _volume = 100;
+  double get _volume => hymnVolume.value * 100;
   double _volumeBeforeMute = 100;
   double _volumePopupHeight = _volumePopupMaxHeight;
   OverlayEntry? _volumeEntry;
 
   Future<void> _setVolume(double v) async {
-    setState(() => _volume = v);
+    hymnVolume.value = v / 100;
+    if (mounted) setState(() {});
     _volumeEntry?.markNeedsBuild();
-    await widget.player.setVolume(v / 100);
+    await widget.player.setVolume(effectiveHymnVolume);
   }
 
   Future<void> _toggleMute() async {
@@ -462,14 +465,11 @@ class _MiniPlayerBarState extends State<MiniPlayerBar> {
         child: Column(
           children: [
             Expanded(
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: Slider(
-                  key: const Key('miniplayer-volume-popup'),
-                  value: _volume.clamp(0, 100),
-                  max: 100,
-                  onChanged: _setVolume,
-                ),
+              child: VolumeSlider(
+                sliderKey: const Key('miniplayer-volume-popup'),
+                axis: Axis.vertical,
+                value: _volume.round(),
+                onSend: (value) => _setVolume(value.toDouble()),
               ),
             ),
             IconButton(
