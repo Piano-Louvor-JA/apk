@@ -15,6 +15,7 @@ import '../../core/constants/app_version.dart';
 import '../../core/services/settings_controller.dart';
 import '../../core/services/sync/sync_file_service.dart';
 import '../../core/services/update_service.dart';
+import 'widgets/language_select.dart';
 import 'widgets/remote/remote_section.dart';
 import 'widgets/sync_section.dart';
 import 'package:louvorja_piano_mobile/presentation/settings/widgets/settings_group.dart';
@@ -178,169 +179,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   _SettingsCard(
                     icon: TablerIcons.language,
                     title: 'settings.language'.tr(),
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        _ChoiceChip(
-                          label: 'settings.languagePortuguese'.tr(),
-                          selected: locale == const Locale('pt', 'BR'),
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('pt', 'BR')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageEnglish'.tr(),
-                          selected: locale == const Locale('en'),
-                          // API nao possui catalogo em ingles (apenas PT e ES).
-                          enabled: false,
-                          onTap: null,
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageSpanish'.tr(),
-                          selected: locale == const Locale('es'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('es')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageRussian'.tr(),
-                          selected: locale == const Locale('ru'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('ru')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageUkrainian'.tr(),
-                          selected: locale == const Locale('uk'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('uk')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageFrench'.tr(),
-                          selected: locale == const Locale('fr'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('fr')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageJapanese'.tr(),
-                          selected: locale == const Locale('ja'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('ja')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageKorean'.tr(),
-                          selected: locale == const Locale('ko'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('ko')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageChinese'.tr(),
-                          selected: locale == const Locale('zh'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('zh')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageTurkish'.tr(),
-                          selected: locale == const Locale('tr'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('tr')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageArabic'.tr(),
-                          selected: locale == const Locale('ar'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('ar')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageHindi'.tr(),
-                          selected: locale == const Locale('hi'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('hi')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageItalian'.tr(),
-                          selected: locale == const Locale('it'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('it')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageDutch'.tr(),
-                          selected: locale == const Locale('nl'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('nl')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languagePolish'.tr(),
-                          selected: locale == const Locale('pl'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('hi')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageItalian'.tr(),
-                          selected: locale == const Locale('it'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('it')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languageDutch'.tr(),
-                          selected: locale == const Locale('nl'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('nl')),
-                        ),
-                        _ChoiceChip(
-                          label: 'settings.languagePolish'.tr(),
-                          selected: locale == const Locale('pl'),
-                          // coverage:ignore-line
-                          onTap: () => EasyLocalization.of(
-                            context,
-                            // coverage:ignore-line
-                          )?.setLocale(const Locale('pl')),
-                        ),
-                      ],
+                    child: LanguageSelect(
+                      locale: locale,
+                      onChanged: (value) =>
+                          EasyLocalization.of(context)?.setLocale(value),
                     ),
                   ),
                   const SizedBox(height: 12),
